@@ -1,0 +1,7 @@
+﻿area,indicador,n_celulas,pearson_r,p_valor,r2,ic95_inf,ic95_sup,ano_mapbiomas,ano_landsat
+Recife,Vegetação nativa x temperatura,172,-0.8979504801705362,1.7193596012039352e-62,0.8063150648384966,-0.923499939998956,-0.8644692610526963,2021,2021
+Recife,Cobertura verde ampla x temperatura,172,-0.9363294520969756,3.485861700345517e-79,0.8767128428642226,-0.9525106465793403,-0.9148751632600717,2021,2021
+Recife,Arborização urbana x temperatura,0,,,,,,2021,2021
+Região Metropolitana do Recife (RMR),Vegetação nativa x temperatura,545,-0.4914616290577326,1.7496701278108652e-34,0.24153453283608037,-0.552640443084765,-0.4250146404760279,2021,2021
+Região Metropolitana do Recife (RMR),Cobertura verde ampla x temperatura,545,-0.46048559885348783,5.8620394386727825e-30,0.2120469867514553,-0.5242021168047409,-0.3916421128004477,2021,2021
+Região Metropolitana do Recife (RMR),Arborização urbana x temperatura,0,,,,,,2021,2021

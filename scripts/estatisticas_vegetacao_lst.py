@@ -9,8 +9,9 @@ gera src/data/arboris-colab.json (ver ATUALIZAR_DADOS.md), que já traz, por ár
 Este script NÃO substitui o notebook. Ele lê as células desse JSON e:
   1. recalcula Pearson, R², p-valor, IC 95% (Fisher) e a regressão linear, e confere
      com os valores do notebook (campo "conferencia_notebook");
-  2. acrescenta o que o notebook não exporta: Spearman (rho, p) e o I de Moran dos
-     resíduos da regressão (esda/libpysal), para verificar autocorrelação espacial.
+  2. recalcula Spearman (rho, p) e o I de Moran dos resíduos (esda/libpysal, KNN k=8 como
+     no notebook) a partir das células exportadas — conferência independente dos valores
+     do notebook em src/data/arboris-resumo-estatistico-2021.json.
 
 Saída: data/estatisticas.json (complementar; a interface usa os valores do notebook e
 mostra Spearman/Moran deste arquivo apenas se "fonte_gerado_em" for igual ao
@@ -36,8 +37,8 @@ from scipy import stats
 
 RAIZ = Path(__file__).resolve().parent.parent
 
-# Tamanho da célula (graus) usado no notebook para cada área (PASSO_RECIFE / PASSO_RMR).
-PASSO_GRAUS = {"recife": 0.01, "rmr": 0.02}
+# Vizinhos do I de Moran — igual ao notebook (K_VIZINHOS = 8).
+K_VIZINHOS = 8
 INDICADORES = {"verdeAmpla": "Cobertura verde ampla x LST", "nativa": "Vegetação nativa x LST"}
 
 
@@ -49,16 +50,16 @@ def fisher_ic95(r: float, n: int) -> tuple[float, float]:
     return (math.tanh(z - zc * se), math.tanh(z + zc * se))
 
 
-def moran_residuos(lat, lon, residuos, passo: float, permutacoes: int) -> dict:
-    """I de Moran com vizinhança tipo 'rainha' na grade regular (distância ≤ 1,5 × passo, em graus)."""
+def moran_residuos(lat, lon, residuos, k: int, permutacoes: int) -> dict:
+    """I de Moran dos resíduos com pesos KNN (k vizinhos, padronizados por linha) sobre (lon, lat),
+    a mesma especificação do notebook (KNN.from_array(coords, k=8); w.transform = "r")."""
     try:
         from esda.moran import Moran
-        from libpysal.weights import DistanceBand
+        from libpysal.weights import KNN
     except ImportError:
         return {"calculado": False, "motivo": "esda/libpysal não instalados (pip install -r scripts/requirements.txt)"}
-    coords = np.column_stack([lon, lat])
-    w = DistanceBand(coords, threshold=1.5 * passo, binary=True, silence_warnings=True)
-    ilhas = len(w.islands)
+    np.random.seed(0)
+    w = KNN.from_array(np.column_stack([lon, lat]), k=k)
     w.transform = "r"
     mi = Moran(residuos, w, permutations=permutacoes)
     return {
@@ -69,12 +70,11 @@ def moran_residuos(lat, lon, residuos, passo: float, permutacoes: int) -> dict:
         "p_normal": float(mi.p_norm),
         "p_permutacao": float(mi.p_sim),
         "permutacoes": permutacoes,
-        "pesos": f"vizinhança rainha na grade de {passo}° (distância ≤ {1.5 * passo:.3f}°), padronizada por linha",
-        "celulas_sem_vizinho": ilhas,
+        "pesos": f"KNN k={k} sobre (lon, lat), padronizado por linha",
     }
 
 
-def analisar(celulas: list[dict], campo_x: str, passo: float, reg_notebook: dict | None, permutacoes: int) -> dict:
+def analisar(celulas: list[dict], campo_x: str, k: int, reg_notebook: dict | None, permutacoes: int) -> dict:
     validas = [c for c in celulas if c.get(campo_x) is not None and c.get("temp") is not None]
     x = np.array([c[campo_x] for c in validas], float)
     y = np.array([c["temp"] for c in validas], float)
@@ -103,7 +103,7 @@ def analisar(celulas: list[dict], campo_x: str, passo: float, reg_notebook: dict
     if all(c.get("lat") is not None and c.get("lon") is not None for c in validas):
         res = y - (lr.slope * x + lr.intercept)
         out["moran_residuos"] = moran_residuos(
-            np.array([c["lat"] for c in validas]), np.array([c["lon"] for c in validas]), res, passo, permutacoes
+            np.array([c["lat"] for c in validas]), np.array([c["lon"] for c in validas]), res, k, permutacoes
         )
     else:
         out["moran_residuos"] = {"calculado": False, "motivo": "células sem lat/lon"}
@@ -127,6 +127,7 @@ def main() -> None:
     ap.add_argument("--colab", default=str(RAIZ / "src" / "data" / "arboris-colab.json"))
     ap.add_argument("--saida", default=str(RAIZ / "data" / "estatisticas.json"))
     ap.add_argument("--permutacoes", type=int, default=999)
+    ap.add_argument("--knn", type=int, default=K_VIZINHOS)
     a = ap.parse_args()
 
     colab = json.loads(Path(a.colab).read_text(encoding="utf-8"))
@@ -152,7 +153,7 @@ def main() -> None:
             if not area:
                 continue
             saida["areas"][chave] = {
-                ind: {"indicador": nome, **analisar(area["celulas"], ind, PASSO_GRAUS[chave],
+                ind: {"indicador": nome, **analisar(area["celulas"], ind, a.knn,
                                                     (area.get("regressao") or {}).get(ind), a.permutacoes)}
                 for ind, nome in INDICADORES.items()
             }

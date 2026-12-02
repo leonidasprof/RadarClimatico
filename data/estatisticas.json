@@ -1,13 +1,153 @@
 {
   "_descricao": "Gerado por scripts/estatisticas_vegetacao_lst.py a partir de src/data/arboris-colab.json. Não editar à mão.",
-  "gerado_em": "2026-12-02T12:34:57+00:00",
+  "gerado_em": "2026-12-02T13:30:46+00:00",
   "fonte": "src/data/arboris-colab.json",
-  "fonte_gerado_em": null,
+  "fonte_gerado_em": "2026-12-02T13:22:43",
   "anos": {
     "mapbiomas": 2021,
     "landsat": 2021
   },
-  "status": "aguardando_notebook",
-  "motivo_status": "src/data/arboris-colab.json é provisório (disponivel = false). Rode a célula de exportação do notebook no Colab, substitua o arquivo e execute este script de novo.",
-  "areas": {}
+  "status": "calculado",
+  "areas": {
+    "recife": {
+      "verdeAmpla": {
+        "indicador": "Cobertura verde ampla x LST",
+        "n": 172,
+        "pearson_r": -0.9363,
+        "r2": 0.8767,
+        "p_valor": 3.4118067507715534e-79,
+        "ic95_inf": -0.9525,
+        "ic95_sup": -0.9149,
+        "spearman_rho": -0.8701,
+        "spearman_p": 4.128738839929816e-54,
+        "regressao": {
+          "inclinacao_c_por_pp": -0.0833,
+          "intercepto_c": 37.93,
+          "erro_padrao_inclinacao": 0.0024
+        },
+        "moran_residuos": {
+          "calculado": true,
+          "I": 0.3236,
+          "esperado": -0.0058,
+          "z_normal": 9.12,
+          "p_normal": 7.478707587390847e-20,
+          "p_permutacao": 0.001,
+          "permutacoes": 999,
+          "pesos": "KNN k=8 sobre (lon, lat), padronizado por linha"
+        },
+        "conferencia_notebook": {
+          "r_notebook": -0.9363294520969758,
+          "inclinacao_notebook": -0.08324866073892985,
+          "n_notebook": 172,
+          "diferenca_r": 2e-05,
+          "diferenca_inclinacao": 0.0,
+          "confere": true
+        }
+      },
+      "nativa": {
+        "indicador": "Vegetação nativa x LST",
+        "n": 172,
+        "pearson_r": -0.8979,
+        "r2": 0.8063,
+        "p_valor": 1.7380881344117547e-62,
+        "ic95_inf": -0.9235,
+        "ic95_sup": -0.8645,
+        "spearman_rho": -0.8946,
+        "spearman_p": 2.3292196043857475e-61,
+        "regressao": {
+          "inclinacao_c_por_pp": -0.107,
+          "intercepto_c": 37.23,
+          "erro_padrao_inclinacao": 0.004
+        },
+        "moran_residuos": {
+          "calculado": true,
+          "I": 0.3392,
+          "esperado": -0.0058,
+          "z_normal": 9.554,
+          "p_normal": 1.2483435555177442e-21,
+          "p_permutacao": 0.001,
+          "permutacoes": 999,
+          "pesos": "KNN k=8 sobre (lon, lat), padronizado por linha"
+        },
+        "conferencia_notebook": {
+          "r_notebook": -0.8979504801705359,
+          "inclinacao_notebook": -0.10702678795257148,
+          "n_notebook": 172,
+          "diferenca_r": 1e-05,
+          "diferenca_inclinacao": 0.0,
+          "confere": true
+        }
+      }
+    },
+    "rmr": {
+      "verdeAmpla": {
+        "indicador": "Cobertura verde ampla x LST",
+        "n": 545,
+        "pearson_r": -0.4605,
+        "r2": 0.2121,
+        "p_valor": 5.802923465096496e-30,
+        "ic95_inf": -0.5242,
+        "ic95_sup": -0.3917,
+        "spearman_rho": -0.4,
+        "spearman_p": 2.344291069285867e-22,
+        "regressao": {
+          "inclinacao_c_por_pp": -0.0401,
+          "intercepto_c": 33.88,
+          "erro_padrao_inclinacao": 0.0033
+        },
+        "moran_residuos": {
+          "calculado": true,
+          "I": 0.6974,
+          "esperado": -0.0018,
+          "z_normal": 33.469,
+          "p_normal": 1.360001057850922e-245,
+          "p_permutacao": 0.001,
+          "permutacoes": 999,
+          "pesos": "KNN k=8 sobre (lon, lat), padronizado por linha"
+        },
+        "conferencia_notebook": {
+          "r_notebook": -0.4604855988534878,
+          "inclinacao_notebook": -0.04015053329933494,
+          "n_notebook": 545,
+          "diferenca_r": 3e-05,
+          "diferenca_inclinacao": 0.0,
+          "confere": true
+        }
+      },
+      "nativa": {
+        "indicador": "Vegetação nativa x LST",
+        "n": 545,
+        "pearson_r": -0.4914,
+        "r2": 0.2415,
+        "p_valor": 1.7627724383177611e-34,
+        "ic95_inf": -0.5526,
+        "ic95_sup": -0.425,
+        "spearman_rho": -0.5036,
+        "spearman_p": 2.167799378785175e-36,
+        "regressao": {
+          "inclinacao_c_por_pp": -0.0544,
+          "intercepto_c": 33.13,
+          "erro_padrao_inclinacao": 0.0041
+        },
+        "moran_residuos": {
+          "calculado": true,
+          "I": 0.7104,
+          "esperado": -0.0018,
+          "z_normal": 34.09,
+          "p_normal": 1.0457336548620669e-254,
+          "p_permutacao": 0.001,
+          "permutacoes": 999,
+          "pesos": "KNN k=8 sobre (lon, lat), padronizado por linha"
+        },
+        "conferencia_notebook": {
+          "r_notebook": -0.4914616290577326,
+          "inclinacao_notebook": -0.05437710523032986,
+          "n_notebook": 545,
+          "diferenca_r": 2e-05,
+          "diferenca_inclinacao": 1e-05,
+          "confere": true
+        }
+      }
+    }
+  }
 }

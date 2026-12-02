@@ -1,0 +1,220 @@
+{
+  "versoes": {
+    "data_execucao": "2026-12-02T13:21:40",
+    "python": "3.13.18",
+    "earthengine-api": "1.7.39",
+    "geemap": "0.38.9",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3",
+    "libpysal": "4.14.1",
+    "esda": "2.9.0"
+  },
+  "parametros": {
+    "ano_mapbiomas": 2021,
+    "ano_landsat": 2021,
+    "colecao_mapbiomas": 11,
+    "fracao_minima_valida": 0.5,
+    "k_vizinhos_moran": 8,
+    "classes_nativas": [
+      3,
+      4,
+      5,
+      6,
+      10,
+      11,
+      12,
+      13,
+      49,
+      50
+    ],
+    "classes_verde_ampla": [
+      3,
+      4,
+      5,
+      6,
+      10,
+      11,
+      12,
+      13,
+      49,
+      50,
+      9,
+      15,
+      21
+    ],
+    "passo_recife_graus": 0.01,
+    "passo_rmr_graus": 0.02
+  },
+  "cobertura_recife_pct": [
+    {
+      "indicador": "Vegetação nativa",
+      "percentual": 24.085257311784343,
+      "diferenca_vs_referencia_pp": -1.0447426882156563
+    },
+    {
+      "indicador": "Cobertura verde ampla",
+      "percentual": 39.803337726734235,
+      "diferenca_vs_referencia_pp": 14.673337726734236
+    },
+    {
+      "indicador": "Referência MapBiomas",
+      "percentual": 25.13,
+      "diferenca_vs_referencia_pp": 0.0
+    }
+  ],
+  "correlacoes": [
+    {
+      "area": "Recife",
+      "indicador": "Vegetação nativa x temperatura",
+      "n_celulas": 172.0,
+      "pearson_r": -0.89795,
+      "p_valor": 0.0,
+      "r2": 0.806315,
+      "ic95_inf": -0.9235,
+      "ic95_sup": -0.864469,
+      "ano_mapbiomas": 2021.0,
+      "ano_landsat": 2021.0
+    },
+    {
+      "area": "Recife",
+      "indicador": "Cobertura verde ampla x temperatura",
+      "n_celulas": 172.0,
+      "pearson_r": -0.936329,
+      "p_valor": 0.0,
+      "r2": 0.876713,
+      "ic95_inf": -0.952511,
+      "ic95_sup": -0.914875,
+      "ano_mapbiomas": 2021.0,
+      "ano_landsat": 2021.0
+    },
+    {
+      "area": "Recife",
+      "indicador": "Arborização urbana x temperatura",
+      "n_celulas": 0.0,
+      "pearson_r": null,
+      "p_valor": null,
+      "r2": null,
+      "ic95_inf": null,
+      "ic95_sup": null,
+      "ano_mapbiomas": 2021.0,
+      "ano_landsat": 2021.0
+    },
+    {
+      "area": "Região Metropolitana do Recife (RMR)",
+      "indicador": "Vegetação nativa x temperatura",
+      "n_celulas": 545.0,
+      "pearson_r": -0.491462,
+      "p_valor": 0.0,
+      "r2": 0.241535,
+      "ic95_inf": -0.55264,
+      "ic95_sup": -0.425015,
+      "ano_mapbiomas": 2021.0,
+      "ano_landsat": 2021.0
+    },
+    {
+      "area": "Região Metropolitana do Recife (RMR)",
+      "indicador": "Cobertura verde ampla x temperatura",
+      "n_celulas": 545.0,
+      "pearson_r": -0.460486,
+      "p_valor": 0.0,
+      "r2": 0.212047,
+      "ic95_inf": -0.524202,
+      "ic95_sup": -0.391642,
+      "ano_mapbiomas": 2021.0,
+      "ano_landsat": 2021.0
+    },
+    {
+      "area": "Região Metropolitana do Recife (RMR)",
+      "indicador": "Arborização urbana x temperatura",
+      "n_celulas": 0.0,
+      "pearson_r": null,
+      "p_valor": null,
+      "r2": null,
+      "ic95_inf": null,
+      "ic95_sup": null,
+      "ano_mapbiomas": 2021.0,
+      "ano_landsat": 2021.0
+    }
+  ],
+  "regressoes": [
+    {
+      "area": "Recife",
+      "indicador": "Cobertura verde ampla",
+      "n_celulas": 172.0,
+      "inclinacao_c_por_pp": -0.083249,
+      "inclinacao_c_por_10pp": -0.832487,
+      "intercepto_c": 37.935355,
+      "erro_padrao_inclinacao": 0.002394,
+      "spearman_rho": -0.869983,
+      "spearman_p": 0.0
+    },
+    {
+      "area": "Recife",
+      "indicador": "Vegetação nativa",
+      "n_celulas": 172.0,
+      "inclinacao_c_por_pp": -0.107027,
+      "inclinacao_c_por_10pp": -1.070268,
+      "intercepto_c": 37.23279,
+      "erro_padrao_inclinacao": 0.004023,
+      "spearman_rho": -0.894487,
+      "spearman_p": 0.0
+    },
+    {
+      "area": "Região Metropolitana do Recife (RMR)",
+      "indicador": "Cobertura verde ampla",
+      "n_celulas": 545.0,
+      "inclinacao_c_por_pp": -0.040151,
+      "inclinacao_c_por_10pp": -0.401505,
+      "intercepto_c": 33.883434,
+      "erro_padrao_inclinacao": 0.003321,
+      "spearman_rho": -0.399837,
+      "spearman_p": 0.0
+    },
+    {
+      "area": "Região Metropolitana do Recife (RMR)",
+      "indicador": "Vegetação nativa",
+      "n_celulas": 545.0,
+      "inclinacao_c_por_pp": -0.054377,
+      "inclinacao_c_por_10pp": -0.543771,
+      "intercepto_c": 33.131132,
+      "erro_padrao_inclinacao": 0.004135,
+      "spearman_rho": -0.503559,
+      "spearman_p": 0.0
+    }
+  ],
+  "moran": [
+    {
+      "area": "Recife",
+      "variavel": "LST",
+      "moran_I": 0.789721,
+      "p_permutacao": 0.001,
+      "k_vizinhos": 8.0
+    },
+    {
+      "area": "Recife",
+      "variavel": "Resíduos (LST ~ verde ampla)",
+      "moran_I": 0.330587,
+      "p_permutacao": 0.001,
+      "k_vizinhos": 8.0
+    },
+    {
+      "area": "Região Metropolitana do Recife (RMR)",
+      "variavel": "LST",
+      "moran_I": 0.637972,
+      "p_permutacao": 0.001,
+      "k_vizinhos": 8.0
+    },
+    {
+      "area": "Região Metropolitana do Recife (RMR)",
+      "variavel": "Resíduos (LST ~ verde ampla)",
+      "moran_I": 0.702697,
+      "p_permutacao": 0.001,
+      "k_vizinhos": 8.0
+    }
+  ],
+  "n_cenas_landsat": {
+    "Recife": 44,
+    "RMR": 44
+  }
+}

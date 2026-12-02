@@ -12,48 +12,55 @@ na interface.
 
 | Status | Itens (linhas das tabelas abaixo) |
 |---|---|
+| Recalculado (lido dos arquivos do notebook de 02/12/2026) | 12 |
 | Corrigido (derivado de arquivo/API, ou texto corrigido) | 21 |
 | Removido e substituído por leitura do JSON | 2 |
-| Pendente (aguarda o JSON do notebook) | 9 |
 | Ilustrativo (selo na tela, inclui a proposta de faixas) | 9 |
 | Estimativa (selo na tela) | 2 |
 | Removido | 5 |
-| Recalculado | 0 (não há base de dados no repositório) |
-| **Total** | **48** |
+| Pendente | 0 |
+| **Total** | **51** |
 
-**Bloqueio principal:** `src/data/arboris-colab.json` (export oficial do notebook) **não existe
-no repositório**. Foi criado um arquivo provisório (`"disponivel": false`, sem números). É
-preciso **rodar de novo a célula de exportação no Colab e substituir o arquivo** (ver
-ATUALIZAR_DADOS.md). Assim que o arquivo for copiado, os itens "pendente" passam a mostrar os
-valores do notebook sem nenhuma mudança de código.
+**Dados do notebook:** execução de **02/12/2026** do notebook de referência
+`Arboris_analise_vegetacao_LST_2021.ipynb` (arquivos copiados sem alteração; ver
+METODOLOGIA.md §2). A conferência independente (`scripts/estatisticas_vegetacao_lst.py`)
+reproduz r e inclinações com diferença ≤ 3×10⁻⁵. O I de Moran recalculado fica próximo
+(0,324 contra 0,331), por causa do arredondamento do export.
+
+Testes automáticos (`npm test`, 35 casos) garantem que o JSON é o export real, que o resumo é
+da mesma execução, que a grade tem o mesmo n da regressão e que os valores fixos antigos
+(−0,638; 40,7%; 36,52; 26,85; −2,1 °C; n = 284; 13,2 °C) não voltaram ao código.
 
 ## 1. Vegetação × Calor (estatísticas)
 
 | Tela | Valor antigo | Valor novo | Fonte | Status |
 |---|---|---|---|---|
-| Vegetação × Calor · card Pearson | r = −0,638 | `recife.regressao.verdeAmpla.r` (notebook: −0,936) | arboris-colab.json | pendente |
-| Vegetação × Calor · card Pearson | R² = 40,7% | `…r2` (notebook: 87,7%) | arboris-colab.json | pendente |
-| Vegetação × Calor · card / tabela | n = 284 | `…n` (notebook: 172) | arboris-colab.json | pendente |
-| Vegetação × Calor · card / tabela | IC 95% [−0,718; −0,543] | `…icInf/icSup` (notebook: [−0,953; −0,915]) | arboris-colab.json | pendente |
-| Vegetação × Calor · tabela | p "< 0,0001" (fixo 0,00001) | `…p` | arboris-colab.json | pendente |
-| Vegetação × Calor · tabela | nativa r = −0,584, R² 34,1%, IC [−0,672; −0,481], Spearman −0,562 | `recife.regressao.nativa` (notebook: r = −0,898) | arboris-colab.json | pendente |
-| Vegetação × Calor · tabela | só Recife | + linhas RMR (notebook: r = −0,460, n = 545) | arboris-colab.json | pendente |
-| Vegetação × Calor · tabela | Spearman −0,619 (fixo) | Spearman do script, só se gerado do mesmo export | data/estatisticas.json | pendente |
+| Vegetação × Calor · card Pearson | r = −0,638 | r = −0,936 (`recife.regressao.verdeAmpla.r`) | arboris-colab.json (execução 02/12/2026) | recalculado |
+| Vegetação × Calor · card Pearson | R² = 40,7% | R² = 87,7% | arboris-colab.json (execução 02/12/2026) | recalculado |
+| Vegetação × Calor · card / tabela | n = 284 | n = 172 | arboris-colab.json (execução 02/12/2026) | recalculado |
+| Vegetação × Calor · card / tabela | IC 95% [−0,718; −0,543] | IC 95% [−0,953; −0,915] (Fisher) | arboris-colab.json (execução 02/12/2026) | recalculado |
+| Vegetação × Calor · tabela | p "< 0,0001" (fixo 0,00001) | p = 3,5×10⁻⁷⁹ (exibido "< 0,0001") | arboris-colab.json (execução 02/12/2026) | recalculado |
+| Vegetação × Calor · tabela | nativa r = −0,584, R² 34,1%, IC [−0,672; −0,481], Spearman −0,562 | r = −0,898, R² 80,6%, IC [−0,923; −0,864] | arboris-colab.json (execução 02/12/2026) | recalculado |
+| Vegetação × Calor · tabela | só Recife | + RMR: verde ampla r = −0,460 (n = 545); nativa r = −0,491 | arboris-colab.json (execução 02/12/2026) | recalculado |
+| Vegetação × Calor · CSV de correlações | Spearman −0,619 (fixo) | Spearman do notebook: −0,870 (verde ampla), −0,894 (nativa) | arboris-resumo-estatistico-2021.json (02/12/2026) | recalculado |
 | Vegetação × Calor · dispersão | equação LST = −0,118 × verde + 36,52 (de 18 células escritas à mão; r dessas 18 = −0,959) | equação do notebook (`slope`, `intercept`; notebook: −0,083) | arboris-colab.json | corrigido |
 | Vegetação × Calor · dispersão | 18 pontos "amostra representativa" | todas as células de Recife do export | arboris-colab.json | removido → corrigido |
 | Vegetação × Calor · legenda | "−0.11 °C por +1% verde" | `slope` do JSON | arboris-colab.json | corrigido |
 | Vegetação × Calor · card Referência | "Calculado Arboris: 26,85% (+1,72 pp)" e nativa 19,41% | `recife.pctVerdeAmpla` / `pctNativa` (última execução, informada pela equipe: 39,80% / 24,09%) | arboris-colab.json | removido → corrigido |
 | Vegetação × Calor · card Referência | 25,13% (fixo no componente) | `recife.referenciaPct` | arboris-colab.json (parâmetro do notebook) | corrigido |
-| Vegetação × Calor · I de Moran | inexistente | resíduos, vizinhança rainha | scripts/estatisticas_vegetacao_lst.py | pendente |
-| Botão "Grade Recife (.CSV)" | 18 células, arquivo `_2023` | exatamente as células do cálculo, `arboris_grade_recife_2021.csv` | arboris-colab.json | corrigido |
-| Botão "Correlações (.CSV)" | `arboris_correlacoes_2023.csv` | `arboris_correlacoes_2021.csv`, + RMR e inclinação | arboris-colab.json | corrigido |
+| Vegetação × Calor · nota abaixo da tabela | inexistente | "Associação estatística … (I de Moran dos resíduos = 0,33) …"; detalhe: Recife 0,33, RMR 0,70 (KNN k = 8, p = 0,001) | arboris-resumo-estatistico-2021.json (02/12/2026) | recalculado |
+| Vegetação × Calor · lista RMR, linha Recife | verde ampla 26,85%, nativa 19,41% | 39,80% e 24,09% (`recife.pctVerdeAmpla` / `pctNativa`) | arboris-colab.json (execução 02/12/2026) | recalculado |
+| Vegetação × Calor · fonte da tabela | sem data | "execução de 02/12/2026 · 44 cenas" | arboris-colab.json (execução 02/12/2026) + arboris-resumo-estatistico-2021.json (02/12/2026) | corrigido |
+| Vegetação × Calor · nota do modelo espacial | inexistente | inclinação SEM −0,0757 (EP 0,0042), λ = 0,79, Moran dos resíduos do SEM = 0,04 (p = 0,119) | data/arboris_regressao_espacial_2021.csv | recalculado |
+| Botão "Grade Recife (.CSV)" | 18 células, arquivo `_2023` | arquivo do notebook sem alteração, `arboris_grade_recife_verde_temperatura_2021.csv` (172 células = n do cálculo) | public/data/ (notebook 02/12/2026) | corrigido |
+| Botão "Correlações (.CSV)" | `arboris_correlacoes_2023.csv` gerado no navegador | arquivo do notebook sem alteração, `arboris_correlacoes_2021.csv` | public/data/ (notebook 02/12/2026) | corrigido |
 | `calculateSpatialLinearRegression` (n < 2) | retornava −0,11 / 36,8 / r −0,64 fixos | NaN | — | removido |
 
 ## 2. Números entre telas
 
 | Tela | Valor antigo | Valor novo | Fonte | Status |
 |---|---|---|---|---|
-| Vegetação × Calor · "Mitigação Linear Estimada" | −2,1 °C a cada +10% de copas | 10 × `slope` (notebook: −0,8 °C a cada +10 p.p.), "de temperatura de superfície" | arboris-colab.json | corrigido |
+| Vegetação × Calor · "Mitigação Linear Estimada" | −2,1 °C a cada +10% de copas | "cerca de −0,8 °C de temperatura de superfície a cada +10 p.p. de cobertura verde ampla (modelo de erro espacial: −0,76 °C; IC 95%: −0,84 a −0,67)"; OLS −0,83 °C como referência | data/arboris_regressao_espacial_2021.csv (02/12/2026) | recalculado |
 | Início · insight "Eficiência arbórea" (métrica) | −2,1 °C a cada +10% de árvores | 10 × `slope` | arboris-colab.json | corrigido |
 | Vegetação × Calor · card | "Diferencial máximo medido em campo: 9,3 °C" (amplitude das 18 células) | "amplitude de LST entre células" = máx − mín das células de Recife | arboris-colab.json | corrigido (removido "medido em campo") |
 | Início · insight título | "Disparidade de 13,2 °C entre bairros" (sem origem) | "Disparidade de X °C de temperatura de superfície entre células" (mesmo valor do card) | arboris-colab.json | corrigido |
@@ -107,18 +114,17 @@ valores do notebook sem nenhuma mudança de código.
 
 ## Perguntas que só a equipe pode responder
 
-1. **Onde está o `arboris-colab.json` da última execução?** O notebook registra a exportação
-   (59 KB, Recife 172 células, RMR 545), mas o arquivo não está no repositório nem no computador
-   usado nesta auditoria. É preciso rodar a célula de exportação de novo e copiar o arquivo.
+1. **IC 95% do modelo de erro espacial.** O texto pedido diz "−0,84 a −0,68", mas o arquivo dá
+   10 × (−0,07570 ± 1,96 × 0,004234) = **−0,840 a −0,674**, ou seja "−0,84 a −0,67". Com t de
+   Student (170 g.l.) também dá −0,67. O painel mostra −0,67. O notebook usa outro método de IC?
 2. De onde vieram r = −0,638, n = 284 e as 18 células? Foram de uma execução antiga do notebook
    (outro ano ou outra grade)?
 3. A máscara `QA_PIXEL` do notebook remove os bits **1, 2, 3 e 4**, e não só os bits 3 e 4. Qual
    versão deve constar no artigo?
-4. O notebook ainda grava os CSVs de Recife como `arboris_grade_verde_temperatura_2023.csv` e
-   `arboris_correlacoes_2023.csv` (e uma célula antiga usa `ANO = 2023`). Corrigir os nomes no
-   notebook para `_2021`?
-5. Ilha de Itamaracá ficou fora da RMR (não encontrada no FAO GAUL). Corrigir a grafia ou usar
-   a malha municipal do IBGE?
+4. Resolvida no notebook de referência: os arquivos agora terminam em `_2021`.
+5. Ilha de Itamaracá ficou fora da RMR numa execução anterior (não encontrada no FAO GAUL). O
+   notebook de 02/12/2026 veio sem as saídas das células: quantos municípios entraram na RMR
+   desta vez? Corrigir a grafia ou usar a malha municipal do IBGE?
 6. Qual regra e quais pesos (asfalto, verde, distância do mar) devem gerar os ajustes por bairro
    de `config/ajuste_ilha_calor.json`? Há GeoJSON de bairros para o export por bairro
    (`CAMINHO_BAIRROS`)?
@@ -130,3 +136,5 @@ valores do notebook sem nenhuma mudança de código.
 10. As composições sazonais de 2025 foram calculadas? O notebook define os períodos de 2025, mas
     não há arquivo exportado.
 11. A referência de 25,13% (MapBiomas para Recife) tem link ou publicação a citar?
+12. O notebook de referência pode ser versionado no repositório (por exemplo, em `notebooks/`)
+    para que o artigo cite a versão exata do código que gerou os números?

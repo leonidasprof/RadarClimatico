@@ -47,6 +47,7 @@ import {
   DADOS_DISPONIVEIS,
   N_BAIRROS_REAIS,
   efeitoPor10pp,
+  MODELO_ESPACIAL_RECIFE_VERDE,
   fmtBR,
 } from "@/lib/estatisticas";
 import { Button } from "@/components/ui/button";
@@ -2535,8 +2536,10 @@ function InsightsPanel() {
       iconColor: "text-emerald-500 bg-emerald-500/15 border-emerald-500/30",
       badgeClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
       title: `Disparidade de ${fmtBR(AMPLITUDE_LST_RECIFE)} °C de temperatura de superfície entre células`,
-      desc: `Diferença entre a célula mais quente e a mais fria da grade Landsat ${ANOS.landsat} de Recife (${CELULAS_RECIFE.length || "—"} células de ~1,1 km, notebook ProjetoArborisAV1i). Temperatura de superfície, não do ar.`,
-      metric: `${efeitoPor10pp()} a cada +10 p.p. de verde`,
+      desc: `Diferença entre a célula mais quente e a mais fria da grade Landsat ${ANOS.landsat} de Recife (${CELULAS_RECIFE.length || "—"} células de ~1,1 km, notebook Arboris_analise_vegetacao_LST_2021). Temperatura de superfície, não do ar.`,
+      metric: MODELO_ESPACIAL_RECIFE_VERDE
+        ? `cerca de ${fmtBR(MODELO_ESPACIAL_RECIFE_VERDE.efeito10pp)} °C a cada +10 p.p. de verde ampla`
+        : `${efeitoPor10pp()} a cada +10 p.p. de verde ampla`,
       status: (DADOS_DISPONIVEIS ? undefined : "pendente") as DataStatus | undefined,
     },
     {

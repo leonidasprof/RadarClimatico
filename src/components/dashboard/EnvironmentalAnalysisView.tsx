@@ -10,8 +10,6 @@ import {
 } from "@/lib/geo-services/arboris-geodata";
 import {
   calculateSpatialLinearRegression,
-  generateRecifeGridCsvBlob,
-  generateCorrelationsCsvBlob,
   generateRmrMunicipiosCsvBlob,
   getMetropolitanHeatInsights,
 } from "@/lib/geo-services/climate-analytics";
@@ -41,9 +39,13 @@ import {
   REG_VERDE_RECIFE,
   AMPLITUDE_LST_RECIFE,
   AVISO_SEM_DADOS,
-  COMPLEMENTO_VALIDO,
-  complemento,
+  moranResiduos,
   efeitoPor10pp,
+  textoMitigacaoEspacial,
+  MODELO_ESPACIAL_RECIFE_VERDE,
+  notaAutocorrelacao,
+  N_CENAS_LANDSAT,
+  DATA_EXECUCAO_NOTEBOOK,
   fmtBR,
 } from "@/lib/estatisticas";
 
@@ -62,7 +64,10 @@ export function EnvironmentalAnalysisView({
 
   // Regressão oficial do notebook (src/data/arboris-colab.json), não recalculada no navegador.
   const reg = REG_VERDE_RECIFE;
-  const moranRecife = complemento("recife", "verdeAmpla")?.moran_residuos;
+  const moranRecife = moranResiduos("recife");
+  const moranRmr = moranResiduos("rmr");
+  const mitigacao = textoMitigacaoEspacial();
+  const espacial = MODELO_ESPACIAL_RECIFE_VERDE;
   const insights = getMetropolitanHeatInsights();
 
   // Filtro dos municípios da RMR
@@ -73,22 +78,29 @@ export function EnvironmentalAnalysisView({
     return m.prioridadePlantio === "Preservação";
   });
 
-  // Download dos CSVs oficiais
-  const handleDownloadGridCsv = () => {
-    const blob = generateRecifeGridCsvBlob();
-    if (!RECIFE_SPATIAL_GRID.length) {
+  // Download dos CSVs gerados pelo notebook (servidos sem alteração a partir de public/data/)
+  const downloadArquivoNotebook = (nome: string, mensagem: string) => {
+    if (!DADOS_DISPONIVEIS) {
       toast.error(AVISO_SEM_DADOS);
       return;
     }
-    downloadBlob(blob, `arboris_grade_recife_${ANOS.landsat}.csv`);
-    toast.success(`Grade de Recife exportada: ${RECIFE_SPATIAL_GRID.length} células (as mesmas do cálculo).`);
+    const a = document.createElement("a");
+    a.href = `/data/${nome}`;
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast.success(mensagem);
   };
 
-  const handleDownloadCorrCsv = () => {
-    const blob = generateCorrelationsCsvBlob();
-    downloadBlob(blob, `arboris_correlacoes_${ANOS.landsat}.csv`);
-    toast.success("Matriz de correlações de Pearson exportada em CSV.");
-  };
+  const handleDownloadGridCsv = () =>
+    downloadArquivoNotebook(
+      `arboris_grade_recife_verde_temperatura_${ANOS.landsat}.csv`,
+      `Grade de Recife do notebook: ${RECIFE_SPATIAL_GRID.length} células (as mesmas do cálculo).`,
+    );
+
+  const handleDownloadCorrCsv = () =>
+    downloadArquivoNotebook(`arboris_correlacoes_${ANOS.landsat}.csv`, "Correlações do notebook exportadas em CSV.");
 
   const handleDownloadRmrCsv = () => {
     const blob = generateRmrMunicipiosCsvBlob();
@@ -245,12 +257,21 @@ export function EnvironmentalAnalysisView({
               Mitigação Linear Estimada
             </span>
           </div>
-          <p className="mt-2 font-display text-2xl font-bold text-primary">
-            {efeitoPor10pp()}{" "}
-            <span className="text-xs font-normal text-muted-foreground">de temperatura de superfície a cada +10 p.p. de cobertura verde</span>
-          </p>
+          {mitigacao ? (
+            <p className="mt-2 font-display text-2xl font-bold text-primary">
+              {mitigacao.valor}{" "}
+              <span className="text-xs font-normal text-muted-foreground">{mitigacao.resto}</span>
+            </p>
+          ) : (
+            <p className="mt-2 font-display text-2xl font-bold text-primary">
+              {efeitoPor10pp(REG_VERDE_RECIFE)}{" "}
+              <span className="text-xs font-normal text-muted-foreground">
+                de temperatura de superfície a cada +10 p.p. de cobertura verde ampla (OLS; modelo espacial indisponível)
+              </span>
+            </p>
+          )}
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-            Inclinação {fmtBR(reg?.slope, 3)} °C/p.p. · amplitude de LST entre células: {fmtBR(AMPLITUDE_LST_RECIFE)} °C
+            OLS: {fmtBR(reg ? reg.slope * 10 : null, 2)} °C a cada +10 p.p. · amplitude de LST entre células: {fmtBR(AMPLITUDE_LST_RECIFE)} °C
           </p>
           {!DADOS_DISPONIVEIS && <DataStatusBadge status="pendente" className="mt-1.5" title={AVISO_SEM_DADOS} />}
         </div>
@@ -289,7 +310,7 @@ export function EnvironmentalAnalysisView({
                 </h3>
                 <p className="text-xs text-muted-foreground">
                   Cada ponto representa uma célula de 0,01° (~1,1 km) em Recife · n = {RECIFE_SPATIAL_GRID.length} células ·
-                  notebook ProjetoArborisAV1i ({ANOS.landsat}).{" "}
+                  notebook Arboris_analise_vegetacao_LST_2021 ({ANOS.landsat}).{" "}
                   {!DADOS_DISPONIVEIS && <DataStatusBadge status="pendente" title={AVISO_SEM_DADOS} />}
                 </p>
               </div>
@@ -372,7 +393,7 @@ export function EnvironmentalAnalysisView({
                 <div className="flex items-center gap-3 font-mono text-right">
                   <div>
                     <span className="text-[10px] text-muted-foreground block">Verde Amplo</span>
-                    <span className="font-bold text-emerald-400">{selectedCell.coberturaVerdeAmplaPct}%</span>
+                    <span className="font-bold text-emerald-400">{fmtBR(selectedCell.coberturaVerdeAmplaPct)}%</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-muted-foreground block">Temperatura (LST)</span>
@@ -389,11 +410,10 @@ export function EnvironmentalAnalysisView({
               Tabela de Correlações Estatísticas (Projeto Arboris)
             </h4>
             <p className="text-[10px] text-muted-foreground leading-relaxed">
-              Fonte: notebook ProjetoArborisAV1i (src/data/arboris-colab.json
-              {DADOS_DISPONIVEIS ? "" : ", provisório"}). Recife: células de 0,01°; RMR: células de 0,02°.
-              {COMPLEMENTO_VALIDO && moranRecife?.calculado
-                ? ` I de Moran dos resíduos (Recife, verde ampla): ${fmtBR(moranRecife.I, 3)} (p = ${fmtBR(moranRecife.p_permutacao, 3)}).`
-                : " I de Moran dos resíduos: ainda não calculado (scripts/estatisticas_vegetacao_lst.py)."}
+              Fonte: notebook Arboris_analise_vegetacao_LST_2021 (src/data/arboris-colab.json
+              {DADOS_DISPONIVEIS ? `, execução de ${DATA_EXECUCAO_NOTEBOOK?.slice(0, 10).split("-").reverse().join("/")}` : ", provisório"}
+              ). MapBiomas Col. 11 e Landsat 8/9 de {ANOS.landsat}
+              {N_CENAS_LANDSAT ? ` (${N_CENAS_LANDSAT} cenas)` : ""}. Recife: células de 0,01°; RMR: células de 0,02°.
             </p>
             {!DADOS_DISPONIVEIS && (
               <p className="text-[10px] text-amber-700 dark:text-amber-400 leading-relaxed">
@@ -440,6 +460,19 @@ export function EnvironmentalAnalysisView({
               </table>
             </div>
 
+            <p className="text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">{notaAutocorrelacao()}</p>
+            <p className="text-[10px] text-muted-foreground leading-relaxed">
+              I de Moran dos resíduos (LST ~ verde ampla, KNN k = {moranRecife?.k ?? "—"}, notebook): Recife{" "}
+              {fmtBR(moranRecife?.I, 2)} (p = {fmtBR(moranRecife?.p, 3)}); RMR {fmtBR(moranRmr?.I, 2)} (p ={" "}
+              {fmtBR(moranRmr?.p, 3)}).
+            </p>
+            {espacial && (
+              <p className="text-[10px] text-muted-foreground leading-relaxed">
+                Modelo de erro espacial (Recife, verde ampla; data/arboris_regressao_espacial_2021.csv): inclinação{" "}
+                {fmtBR(espacial.erroInclinacao, 4)} °C/p.p. (EP {fmtBR(espacial.erroEP, 4)}), λ = {fmtBR(espacial.erroLambda, 2)};
+                I de Moran dos resíduos do modelo = {fmtBR(espacial.erroMoranResiduos, 2)} (p = {fmtBR(espacial.erroMoranP, 3)}).
+              </p>
+            )}
             <p className="text-[10px] text-muted-foreground leading-relaxed">
               * Nota Metodológica: O MapBiomas (30m) não detecta arborização urbana de ruas isoladas. O indicador foi mantido como <em>NaN (Dado Ausente)</em> com total rigor científico para não distorcer o modelo.
             </p>

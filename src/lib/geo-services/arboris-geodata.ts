@@ -1,6 +1,6 @@
 /**
  * ARBORIS GEODATA
- * Estatísticas e grade: src/data/arboris-colab.json (notebook ProjetoArborisAV1i.ipynb,
+ * Estatísticas e grade: src/data/arboris-colab.json (notebook Arboris_analise_vegetacao_LST_2021.ipynb,
  * MapBiomas Coleção 11 + Landsat 8/9, ano 2021).
  * AUDITORIA 2026-12: a tabela RMR_MUNICIPALITIES abaixo (LST, IVS, prioridade, mudas
  * por município) NÃO vem do notebook e não tem fonte no repositório — ilustrativa.
@@ -11,7 +11,7 @@ import {
   RECIFE,
   RMR,
   CELULAS_RECIFE,
-  complemento,
+  spearman,
   type RegressaoColab,
 } from "@/lib/estatisticas";
 
@@ -45,8 +45,10 @@ export const RMR_MUNICIPALITIES: RmrMunicipality[] = [
     lon: -34.8813,
     population: 1488920,
     areaKm2: 218.4,
-    vegetacaoNativaPct: 19.41,
-    coberturaVerdeAmplaPct: 26.85,
+    // AUDITORIA 2026-12: Recife lê a cobertura do notebook (src/data/arboris-colab.json);
+    // os demais campos desta linha e os outros municípios seguem ilustrativos.
+    vegetacaoNativaPct: RECIFE?.pctNativa != null ? Number(RECIFE.pctNativa.toFixed(2)) : Number.NaN,
+    coberturaVerdeAmplaPct: RECIFE?.pctVerdeAmpla != null ? Number(RECIFE.pctVerdeAmpla.toFixed(2)) : Number.NaN,
     areaUrbanaPct: 58.2,
     lstMediaC: 32.8,
     lstMaximaC: 37.4,
@@ -279,9 +281,9 @@ export const RMR_MUNICIPALITIES: RmrMunicipality[] = [
 ];
 
 /**
- * Parâmetros do notebook ProjetoArborisAV1i.ipynb (fonte oficial) e valores de área
+ * Parâmetros do notebook Arboris_analise_vegetacao_LST_2021.ipynb (fonte oficial) e valores de área
  * lidos de src/data/arboris-colab.json.
- * AUDITORIA 2026-12: removidos os valores fixos 19,41% / 26,85% / +1,72 pp (não
+ * AUDITORIA 2026-12: removidos os valores fixos de cobertura calculada e diferença vs referência (não
  * correspondem a nenhuma execução do notebook), "anoRecente: 2025" (sem uso) e a
  * classe 7 das classes nativas (o notebook usa [3,4,5,6,10,11,12,13,49,50]).
  */
@@ -338,7 +340,7 @@ function linha(
     pValor: reg?.p ?? nan,
     ic95Inf: reg?.icInf ?? nan,
     ic95Sup: reg?.icSup ?? nan,
-    spearmanRho: complemento(area, chave)?.spearman_rho ?? nan,
+    spearmanRho: spearman(area, chave) ?? nan,
     inclinacao: reg?.slope ?? nan,
   };
 }

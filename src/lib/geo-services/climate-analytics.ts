@@ -106,76 +106,10 @@ export function getMetropolitanHeatInsights() {
   };
 }
 
-/**
- * Exporta EXATAMENTE as células de Recife usadas no cálculo do notebook
- * (src/data/arboris-colab.json → recife.celulas; mesmo n da regressão).
- */
-export function generateRecifeGridCsvBlob(): Blob {
-  const headers = [
-    "cell_id",
-    "lat",
-    "lon",
-    "cobertura_verde_ampla_pct",
-    "vegetacao_nativa_pct",
-    "arborizacao_urbana_pct",
-    "temperatura_superficie_c",
-    "ano_mapbiomas",
-    "ano_landsat",
-  ];
-
-  const rows = RECIFE_SPATIAL_GRID.map((c) => [
-    c.cellId,
-    c.lat ?? "",
-    c.lon ?? "",
-    c.coberturaVerdeAmplaPct,
-    c.vegetacaoNativaPct,
-    "NaN", // Ausente no MapBiomas conforme metodologia oficial Arboris
-    c.temperaturaSuperficieC,
-    ANOS.mapbiomas,
-    ANOS.landsat,
-  ]);
-
-  const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
-  return new Blob([csv], { type: "text/csv;charset=utf-8;" });
-}
-
-/**
- * Exporta a tabela de correlações (notebook) com IC95% (Fisher), p-valor e inclinação.
- */
-export function generateCorrelationsCsvBlob(): Blob {
-  const headers = [
-    "indicador",
-    "n_celulas",
-    "pearson_r",
-    "r2",
-    "p_valor",
-    "ic95_inf",
-    "ic95_sup",
-    "inclinacao_c_por_pp",
-    "spearman_rho",
-    "ano_mapbiomas",
-    "ano_landsat",
-    "disponivel",
-  ];
-  const v = (n: number) => (isNaN(n) ? "NaN" : n);
-  const rows = ARBORIS_STATISTICAL_CORRELATIONS.map((c) => [
-    `"${c.indicador}"`,
-    c.nCelulas,
-    v(c.pearsonR),
-    v(c.r2),
-    v(c.pValor),
-    v(c.ic95Inf),
-    v(c.ic95Sup),
-    v(c.inclinacao),
-    v(c.spearmanRho),
-    ANOS.mapbiomas,
-    ANOS.landsat,
-    c.disponivel,
-  ]);
-
-  const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
-  return new Blob([csv], { type: "text/csv;charset=utf-8;" });
-}
+// AUDITORIA 2026-12: generateRecifeGridCsvBlob e generateCorrelationsCsvBlob foram removidas.
+// Os botões "Grade Recife" e "Correlações" servem os CSVs gerados pelo notebook, sem
+// alteração (public/data/arboris_grade_recife_verde_temperatura_2021.csv e
+// public/data/arboris_correlacoes_2021.csv).
 
 /**
  * Exporta dados consolidados dos 14 municípios da RMR
