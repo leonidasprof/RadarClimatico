@@ -1,16 +1,13 @@
 import { useState } from "react";
 import {
-  RMR_MUNICIPALITIES,
   RECIFE_SPATIAL_GRID,
   ARBORIS_STATISTICAL_CORRELATIONS,
   MAPBIOMAS_REFERENCE,
   ARBORIS_SEASONAL_COMPOSITES,
-  type RmrMunicipality,
   type SpatialGridCell,
 } from "@/lib/geo-services/arboris-geodata";
 import {
   calculateSpatialLinearRegression,
-  generateRmrMunicipiosCsvBlob,
 } from "@/lib/geo-services/climate-analytics";
 import {
   Trees,
@@ -48,16 +45,13 @@ import {
 } from "@/lib/estatisticas";
 
 interface EnvironmentalAnalysisViewProps {
-  onSelectMunicipality?: (municipality: RmrMunicipality) => void;
   onBack?: () => void;
 }
 
 export function EnvironmentalAnalysisView({
-  onSelectMunicipality,
   onBack,
 }: EnvironmentalAnalysisViewProps) {
   const [selectedSeason, setSelectedSeason] = useState<string>("Jan–Mar 2025");
-  const [filterRmr, setFilterRmr] = useState<"todos" | "critico" | "alta" | "preservacao">("todos");
   const [selectedCell, setSelectedCell] = useState<SpatialGridCell | null>(RECIFE_SPATIAL_GRID[0] ?? null);
 
   // Regressão oficial do notebook (src/data/arboris-colab.json), não recalculada no navegador.
@@ -67,13 +61,6 @@ export function EnvironmentalAnalysisView({
   const mitigacao = textoMitigacaoEspacial();
   const espacial = MODELO_ESPACIAL_RECIFE_VERDE;
 
-  // Filtro dos municípios da RMR
-  const filteredMunicipalities = RMR_MUNICIPALITIES.filter((m) => {
-    if (filterRmr === "todos") return true;
-    if (filterRmr === "critico") return m.prioridadePlantio === "Crítica";
-    if (filterRmr === "alta") return m.prioridadePlantio === "Alta";
-    return m.prioridadePlantio === "Preservação";
-  });
 
   // Download dos CSVs gerados pelo notebook (servidos sem alteração a partir de public/data/)
   const downloadArquivoNotebook = (nome: string, mensagem: string) => {
@@ -99,22 +86,6 @@ export function EnvironmentalAnalysisView({
   const handleDownloadCorrCsv = () =>
     downloadArquivoNotebook(`arboris_correlacoes_${ANOS.landsat}.csv`, "Correlações do notebook exportadas em CSV.");
 
-  const handleDownloadRmrCsv = () => {
-    const blob = generateRmrMunicipiosCsvBlob();
-    downloadBlob(blob, `arboris_rmr_municipios_${ANOS.mapbiomas}.csv`);
-    toast.success("Tabela metropolitana da RMR exportada em CSV.");
-  };
-
-  const downloadBlob = (blob: Blob, filename: string) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
 
   // Dimensões do Scatter Plot (Dispersão x Regressão)
   const plotW = 600;
@@ -184,15 +155,6 @@ export function EnvironmentalAnalysisView({
           >
             <Download className="h-3.5 w-3.5 text-emerald-400" />
             <span>Correlações (.CSV)</span>
-          </button>
-
-          <button
-            onClick={handleDownloadRmrCsv}
-            className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 transition-colors shadow-sm cursor-pointer"
-            title="Baixar dados consolidados dos 14 municípios da RMR"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span>Base RMR (.CSV)</span>
           </button>
 
           {onBack && (
@@ -508,75 +470,11 @@ export function EnvironmentalAnalysisView({
             </div>
           </div>
 
-          {/* Ranking dos 14 Municípios da RMR */}
-          <div className="panel p-4 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-border/60 pb-2 gap-2">
-              <div>
-                <h4 className="text-xs font-bold text-foreground">Região Metropolitana do Recife (14 Cidades)</h4>
-                <p className="text-[10px] text-muted-foreground">
-                  Classificação por criticidade e prioridade de plantio ·{" "}
-                  <DataStatusBadge status="ilustrativo" title="Verde amplo, LST máx., prioridade e mudas por município estão fixos no código (arboris-geodata.ts); não vêm do notebook e não têm fonte." />
-                </p>
-              </div>
-
-              {/* Filtros rápidos da RMR */}
-              <div className="flex gap-1">
-                {(["todos", "critico", "alta", "preservacao"] as const).map((f) => (
-                  <button
-                    key={f}
-                    onClick={() => setFilterRmr(f)}
-                    className={`rounded px-2 py-0.5 text-[10px] font-mono font-semibold transition-colors cursor-pointer ${
-                      filterRmr === f
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {f === "todos" ? "Todos" : f.charAt(0).toUpperCase() + f.slice(1)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
-              {filteredMunicipalities.map((m) => (
-                <div
-                  key={m.id}
-                  onClick={() => onSelectMunicipality && onSelectMunicipality(m)}
-                  className="rounded-lg border border-border/60 bg-background/60 p-2.5 transition-all hover:bg-card hover:border-primary/40 cursor-pointer"
-                >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-foreground">{m.name}</span>
-                    <span
-                      className={`rounded px-1.5 py-0.2 font-mono text-[9px] font-bold uppercase ${
-                        m.prioridadePlantio === "Crítica"
-                          ? "bg-destructive/15 text-destructive border border-destructive/30"
-                          : m.prioridadePlantio === "Alta"
-                          ? "bg-orange-500/15 text-orange-400 border border-orange-500/30"
-                          : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                      }`}
-                    >
-                      {m.prioridadePlantio}
-                    </span>
-                  </div>
-
-                  <div className="mt-2 grid grid-cols-3 gap-1 font-mono text-[10px] text-muted-foreground pt-1.5 border-t border-border/40">
-                    <div>
-                      <span>Verde Amplo:</span>
-                      <strong className="block text-foreground">{m.coberturaVerdeAmplaPct}%</strong>
-                    </div>
-                    <div>
-                      <span>LST Máx:</span>
-                      <strong className="block text-orange-400">{m.lstMaximaC}°C</strong>
-                    </div>
-                    <div>
-                      <span>Mudas Alvo:</span>
-                      <strong className="block text-emerald-400">{(m.mudasNecessarias / 1000).toFixed(1)}k</strong>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          {/* AUDITORIA 2026-12 (ajuste 6): tabela "Região Metropolitana do Recife (14 Cidades)"
+              oculta. Misturava um valor real (Recife, verde ampla) com valores fixos no código
+              (arboris-geodata.ts), incluía LST Máx, que não existe nos arquivos do notebook, e
+              classes Crítica/Alta/Moderada/Preservação sem critério documentado. A grade da RMR
+              do notebook não tem coluna de município, então não há coluna calculada para mostrar. */}
         </div>
       </div>
     </div>

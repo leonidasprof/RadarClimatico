@@ -389,13 +389,6 @@ function Dashboard() {
             <div className="lg:col-span-12" data-tour="sub-mapbiomas-view">
               <EnvironmentalAnalysisView
                 onBack={() => setActiveTab("tempo-real")}
-                onSelectMunicipality={(m) => {
-                  const matched = zones.find((z) => z.name.toLowerCase().includes(m.name.toLowerCase()));
-                  if (matched) {
-                    setSelected(matched);
-                    setActiveTab("tempo-real");
-                  }
-                }}
               />
             </div>
           )}
