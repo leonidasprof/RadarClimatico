@@ -426,7 +426,7 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
                       <LevelChip level={r.day.level} />
                     </td>
                     <td className="py-2 pr-2 text-right font-mono tabular-nums">
-                      {r.day.maxHeatIndex.toFixed(1)}°
+                      {r.day.maxHeatIndex.toFixed(1).replace(".", ",")}°
                     </td>
                     <td className="py-2 pr-2 text-right font-mono tabular-nums">
                       {r.day.peakHour}h
@@ -489,7 +489,7 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
                 <Tooltip
                   contentStyle={{ fontSize: 11, borderRadius: 8 }}
                   formatter={(v: number, name: string) => [
-                    `${v.toFixed(1)} °C`,
+                    `${v.toFixed(1).replace(".", ",")} °C`,
                     name === "hi" ? "Índice de calor" : "Temperatura",
                   ]}
                 />

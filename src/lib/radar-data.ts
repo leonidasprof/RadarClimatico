@@ -609,6 +609,7 @@ export type AlertItem = {
   currentTemp?: number; // Temperatura atual do bairro para detecção de mudança brusca
   conditionShift?: string | undefined; // Mensagem informativa caso o tempo mude após o alerta
   isDynamic?: boolean; // Gerado automaticamente pela regra de negócio das APIs
+  ilustrativo?: boolean; // Registro de exemplo escrito no código, não é ocorrência real
 };
 
 /**
@@ -619,6 +620,7 @@ export type AlertItem = {
 export const alerts: AlertItem[] = [
   {
     id: "hist-1",
+    ilustrativo: true,
     level: "critico",
     zone: "Santo Amaro",
     title: "Pico de Onda de Calor (Matutino)",
@@ -633,6 +635,7 @@ export const alerts: AlertItem[] = [
   },
   {
     id: "hist-2",
+    ilustrativo: true,
     level: "alto",
     zone: "Boa Vista",
     title: "Anomalia Térmica em Corredor de Transporte",
@@ -647,6 +650,7 @@ export const alerts: AlertItem[] = [
   },
   {
     id: "hist-3",
+    ilustrativo: true,
     level: "moderado",
     zone: "Imbiribeira",
     title: "Rota Crítica com Déficit de Sombra",

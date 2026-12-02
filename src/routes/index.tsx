@@ -12,6 +12,7 @@ import {
   ratingDefinitions,
   zoneOrganRecommendations,
   evaluateWeatherAlerts,
+  ZONE_CANOPY_SOURCE,
   type Zone,
   type AlertItem,
 } from "@/lib/radar-data";
@@ -538,10 +539,6 @@ function Kpis({ weather }: { weather?: RealtimeWeatherSnapshot | null }) {
                 {avgTemp}
               </span>
               <span className="text-sm font-normal text-muted-foreground">°C</span>
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.2 text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                <TrendingDown className="h-2.5 w-2.5" />
-                -1,2°C
-              </span>
             </div>
             {/* Sensação Térmica em Destaque Integrado */}
             <div className="mt-1 flex items-center gap-1.5 text-xs">
@@ -1783,7 +1780,16 @@ function AlertsPanel({
                         {a.date ? `${a.date} · ` : ""}{a.time}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm font-medium text-foreground">{a.title}</p>
+                    <p className="mt-1 text-sm font-medium text-foreground">
+                      {a.title}
+                      {a.ilustrativo && (
+                        <DataStatusBadge
+                          status="amostra"
+                          className="ml-1.5 align-middle"
+                          title="Registro de exemplo escrito no código (radar-data.ts), não é ocorrência real."
+                        />
+                      )}
+                    </p>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{a.detail}</p>
 
                     {/* Exibição da temperatura no disparo vs atual e alerta de virada de tempo */}
@@ -1889,12 +1895,24 @@ function ZoneDetail({
     description: "Acompanhamento em campo e prevenção de estresse térmico para pedestres.",
   };
 
-  const rows = [
+  const rows: {
+    label: string;
+    value: string;
+    icon: typeof Thermometer;
+    iconColor: string;
+    status?: DataStatus;
+  }[] = [
     { label: "Temperatura", value: `${zone.temp.toFixed(1).replace(".", ",")} °C`, icon: Thermometer, iconColor: "text-amber-500" },
     { label: "Sensação térmica", value: `${zone.feels.toFixed(1).replace(".", ",")} °C`, icon: Flame, iconColor: "text-rose-500" },
     { label: "Umidade relativa", value: `${zone.humidity}%`, icon: Droplets, iconColor: "text-sky-500" },
-    { label: "Cobertura vegetal", value: `${zone.canopy}%`, icon: Trees, iconColor: "text-emerald-500" },
-    { label: "Vulnerabilidade social", value: `${zone.vuln}/100`, icon: HeartPulse, iconColor: "text-rose-400" },
+    {
+      label: "Cobertura vegetal",
+      value: `${zone.canopy}%`,
+      icon: Trees,
+      iconColor: "text-emerald-500",
+      ...(ZONE_CANOPY_SOURCE[zone.id] === "estimativa" ? { status: "estimativa" as const } : {}),
+    },
+    { label: "Vulnerabilidade social", value: `${zone.vuln}/100`, icon: HeartPulse, iconColor: "text-rose-400", status: "ilustrativo" },
   ];
 
   return (
@@ -2001,6 +2019,7 @@ function ZoneDetail({
                 <dt className="text-muted-foreground text-xs flex items-center gap-2">
                   <Icon className={`h-3.5 w-3.5 ${r.iconColor || "text-muted-foreground"} shrink-0`} />
                   <span>{r.label}</span>
+                  {r.status && <DataStatusBadge status={r.status} />}
                 </dt>
                 <dd className="font-mono text-xs sm:text-sm font-semibold text-foreground">
                   {r.value}
@@ -2481,7 +2500,7 @@ function RatingPanel({
   onSelect: (z: Zone) => void;
   zonesList?: Zone[];
 }) {
-  const sorted = [...(zonesList || zones)].sort((a, b) => b.feels - a.feels);
+  const sorted = [...(zonesList || zones)].sort((a, b) => (b.heatIndex ?? 0) - (a.heatIndex ?? 0));
   return (
     <section className="panel p-4 flex flex-col justify-between">
       <div>
@@ -2490,10 +2509,10 @@ function RatingPanel({
             Índice Térmico por bairro
             <DataStatusBadge status="estimativa" title="Temperatura por bairro = previsão Open-Meteo + ajuste fixo por bairro (config/ajuste_ilha_calor.json). Estimativa: o notebook não tem dado real por bairro (0 de 8). Ver METODOLOGIA.md." />
           </h2>
-          <span className="font-mono text-[10px] text-muted-foreground">Sensação máx.</span>
+          <span className="font-mono text-[10px] text-muted-foreground">Índ. calor agora</span>
         </div>
         <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-          Classificação de estresse térmico de A a E
+          Classe A a E pelo Índice de Calor NOAA, mesma regra do Alerta de Calor
         </p>
         <ul className="mt-3 space-y-1">
           {sorted.map((z) => {
@@ -2510,7 +2529,7 @@ function RatingPanel({
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: rColor }} />
                   <span className="text-sm">{z.name}</span>
                   <span className="ml-auto font-mono text-xs text-muted-foreground">
-                    {z.feels.toFixed(1).replace(".", ",")}°
+                    {z.heatIndex !== undefined ? `${z.heatIndex.toFixed(1).replace(".", ",")}°` : "—"}
                   </span>
                   <span className="w-5 text-center font-display text-sm font-semibold" style={{ color: rColor }}>
                     {z.rating}

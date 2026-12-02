@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { zones, priorities, canopyVar, heatVar, ALL_ZONE_CANOPY_ESTIMATED, type Zone } from "@/lib/radar-data";
 import { DataStatusBadge } from "@/components/DataStatusBadge";
+import { textoMitigacaoEspacial } from "@/lib/estatisticas";
+
+const br = (n: number) => n.toFixed(1).replace(".", ",");
 import { Trees, Leaf, TrendingUp, AlertCircle, Sparkles, MapPin, ArrowUpDown } from "lucide-react";
 
 interface GreenDashboardViewProps {
@@ -24,6 +27,8 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
   const avgCanopy = (zones.reduce((acc, z) => acc + z.canopy, 0) / zones.length).toFixed(1);
   const mostVegetated = [...zones].sort((a, b) => b.canopy - a.canopy)[0]!;
   const leastVegetated = [...zones].sort((a, b) => a.canopy - b.canopy)[0]!;
+  // Efeito oficial do notebook (modelo de erro espacial), o mesmo da aba Vegetação × Calor
+  const mitigacao = textoMitigacaoEspacial();
 
   return (
     <div className="space-y-6">
@@ -63,7 +68,7 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
             <Leaf className="h-4 w-4 text-canopy" />
           </div>
           <p className="mt-2 flex items-baseline gap-1 font-display text-3xl font-semibold text-canopy">
-            {avgCanopy}%
+            {avgCanopy.replace(".", ",")}%
             <span className="text-xs font-normal text-muted-foreground">/ meta 30%</span>
           </p>
           <p className="mt-1 font-mono text-[11px] text-muted-foreground">
@@ -73,27 +78,33 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
 
         <div className="panel p-4">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Maior refúgio térmico</span>
+            <span className="text-xs font-medium flex items-center gap-1.5">
+              Maior refúgio térmico
+              <DataStatusBadge status="ilustrativo" title="Temperatura e sensação fixas no código (radar-data.ts), não são a leitura atual. A condição atual está no painel Tempo real." />
+            </span>
             <Sparkles className="h-4 w-4 text-emerald-400" />
           </div>
           <p className="mt-2 flex items-baseline gap-1 font-display text-3xl font-semibold text-foreground">
             {mostVegetated.name}
           </p>
           <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-            {mostVegetated.canopy}% vegetal · {mostVegetated.temp}°C (ilhas amenas)
+            {mostVegetated.canopy}% vegetal · {br(mostVegetated.temp)} °C (ilhas amenas)
           </p>
         </div>
 
         <div className="panel p-4">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Zona mais crítica (déficit)</span>
+            <span className="text-xs font-medium flex items-center gap-1.5">
+              Zona mais crítica (déficit)
+              <DataStatusBadge status="ilustrativo" title="Temperatura e sensação fixas no código (radar-data.ts), não são a leitura atual. A condição atual está no painel Tempo real." />
+            </span>
             <AlertCircle className="h-4 w-4 text-destructive" />
           </div>
           <p className="mt-2 flex items-baseline gap-1 font-display text-3xl font-semibold text-destructive">
             {leastVegetated.name}
           </p>
           <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-            Apenas {leastVegetated.canopy}% vegetal · Sensação {leastVegetated.feels}°C
+            Apenas {leastVegetated.canopy}% vegetal · Sensação {br(leastVegetated.feels)} °C
           </p>
         </div>
 
@@ -102,11 +113,13 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
             <span className="text-xs font-medium">Mitigação térmica estimada</span>
             <TrendingUp className="h-4 w-4 text-primary" />
           </div>
+          {/* AUDITORIA 2026-12: o "-3,8 °C a cada +15%" não tinha fonte e contradizia o notebook. */}
           <p className="mt-2 flex items-baseline gap-1 font-display text-3xl font-semibold text-primary">
-            -3,8 °C
+            {mitigacao ? mitigacao.valor : "—"}
           </p>
           <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-            Redução média para cada +15% de arborização
+            Temperatura de superfície a cada +10 p.p. de cobertura verde ampla (notebook, modelo de
+            erro espacial; ver Vegetação × Calor)
           </p>
         </div>
       </div>
@@ -123,8 +136,11 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
                   Percentual de cobertura de copa arbórea (canopy cover) vs limiar de resiliência climática
                 </p>
               </div>
-              <span className="font-mono text-xs rounded bg-secondary px-2 py-0.5 text-muted-foreground">
-                8 bairros monitorados
+              <span className="flex items-center gap-1.5">
+                <DataStatusBadge status="ilustrativo" title="Temperatura e sensação fixas no código (radar-data.ts), não são a leitura atual. A condição atual está no painel Tempo real." />
+                <span className="font-mono text-xs rounded bg-secondary px-2 py-0.5 text-muted-foreground">
+                  8 bairros monitorados
+                </span>
               </span>
             </div>
 
@@ -142,7 +158,7 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
                         <MapPin className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
                         <span className="font-semibold text-foreground text-sm">{z.name}</span>
                         <span className="font-mono text-[11px] text-muted-foreground">
-                          (Temp. {z.temp.toFixed(1)}°C · Sensação {z.feels.toFixed(1)}°C)
+                          (Temp. {br(z.temp)} °C · Sensação {br(z.feels)} °C)
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -190,9 +206,13 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
         <div className="lg:col-span-5 space-y-4">
           {/* Matriz de Correlação: Vegetação vs Sensação Térmica */}
           <div className="panel p-5">
-            <h3 className="text-sm font-semibold">Correlação Microclimática</h3>
+            <h3 className="text-sm font-semibold flex items-center gap-1.5">
+              Correlação Microclimática
+              <DataStatusBadge status="ilustrativo" title="Médias escritas no código, sem cálculo nem fonte. O resultado medido está na aba Vegetação × Calor." />
+            </h3>
             <p className="text-xs text-muted-foreground mt-0.5 mb-3">
-              Evidência empírica: quanto menor o dossel arbóreo, maior o acúmulo de radiação térmica de superfície.
+              Médias de sensação térmica por faixa de cobertura escritas no código, sem fonte. O
+              resultado medido (Landsat e MapBiomas) está na aba Vegetação × Calor.
             </p>
 
             <div className="rounded-lg border border-border/80 bg-background/50 p-3.5 space-y-3">
@@ -206,7 +226,7 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-muted-foreground">Bairros com &lt; 10% de árvores</span>
-                <span className="font-mono font-medium text-destructive">Média 43,6 °C sensação (+11°C!)</span>
+                <span className="font-mono font-medium text-destructive">Média 43,6 °C sensação</span>
               </div>
             </div>
 
@@ -219,9 +239,12 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
 
           {/* Plano de Ação & Corredores Ecológicos */}
           <div className="panel p-5">
-            <h3 className="text-sm font-semibold">Plano de Arborização & Corredores Verdes</h3>
+            <h3 className="text-sm font-semibold flex items-center gap-1.5">
+              Plano de Arborização & Corredores Verdes
+              <DataStatusBadge status="ilustrativo" title="Scores e ações escritos no código (radar-data.ts), sem critério documentado." />
+            </h3>
             <p className="text-xs text-muted-foreground mt-0.5 mb-3">
-              Intervenções prioritárias validadas pelo cruzamento de calor e vulnerabilidade social.
+              Intervenções propostas, ainda sem critério documentado nem validação.
             </p>
 
             <ul className="space-y-3">
