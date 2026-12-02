@@ -3,6 +3,7 @@
  * Fonte: Projeto Arboris (MapBiomas Coleção 11 + Landsat 8/9 + GEE)
  * Recorte: Recife/PE e Região Metropolitana do Recife (RMR - 14 municípios)
  */
+import { ESTATISTICAS, AMOSTRA_CELULAS, type StatusDado } from "@/lib/estatisticas";
 
 export interface RmrMunicipality {
   id: string;
@@ -292,11 +293,14 @@ export const MAPBIOMAS_REFERENCE = {
 };
 
 /**
- * Matriz de Correlações Estatísticas Reais calculada no Projeto Arboris
- * Base: Grade espacial de 1 km com validação por máscara de nuvens e corpos d'água
+ * Correlações Vegetação × LST.
+ * AUDITORIA 2026-12: os valores deixaram de ser escritos aqui. Agora vêm de
+ * data/estatisticas.json (scripts/estatisticas_vegetacao_lst.py). Enquanto a base
+ * completa de células não estiver no repositório, o status é "pendente_de_validacao".
  */
 export interface CorrelationMetric {
   indicador: string;
+  status: StatusDado;
   nCelulas: number;
   pearsonR: number;
   r2: number;
@@ -304,51 +308,24 @@ export interface CorrelationMetric {
   ic95Inf: number;
   ic95Sup: number;
   spearmanRho: number;
-  interpretacao: string;
 }
 
-export const ARBORIS_STATISTICAL_CORRELATIONS: CorrelationMetric[] = [
-  {
-    indicador: "Cobertura verde ampla x Temperatura de superfície",
-    nCelulas: 284,
-    pearsonR: -0.638,
-    r2: 0.407,
-    pValor: 0.00001,
-    ic95Inf: -0.718,
-    ic95Sup: -0.543,
-    spearmanRho: -0.619,
-    interpretacao:
-      "Correlação negativa forte e altamente significativa: áreas com maior presença verde apresentam LST significativamente mais amena (R² = 40,7%).",
-  },
-  {
-    indicador: "Vegetação nativa x Temperatura de superfície",
-    nCelulas: 284,
-    pearsonR: -0.584,
-    r2: 0.341,
-    pValor: 0.00001,
-    ic95Inf: -0.672,
-    ic95Sup: -0.481,
-    spearmanRho: -0.562,
-    interpretacao:
-      "Correlação negativa moderada a forte: os remanescentes de Mata Atlântica e manguezais formam os maiores refúgios térmicos metropolitanos.",
-  },
-  {
-    indicador: "Arborização urbana x Temperatura de superfície",
-    nCelulas: 0,
-    pearsonR: Number.NaN,
-    r2: Number.NaN,
-    pValor: Number.NaN,
-    ic95Inf: Number.NaN,
-    ic95Sup: Number.NaN,
-    spearmanRho: Number.NaN,
-    interpretacao:
-      "Dado Ausente no MapBiomas (resolução 30m insuficiente para copas individuais isoladas). Requer inventário fitossanitário municipal.",
-  },
-];
+export const ARBORIS_STATISTICAL_CORRELATIONS: CorrelationMetric[] = ESTATISTICAS.correlacoes.map((c) => ({
+  indicador: c.indicador,
+  status: c.status,
+  nCelulas: c.n,
+  pearsonR: c.pearson_r ?? Number.NaN,
+  r2: c.r2 ?? Number.NaN,
+  pValor: c.p_valor ?? Number.NaN,
+  ic95Inf: c.ic95_inf ?? Number.NaN,
+  ic95Sup: c.ic95_sup ?? Number.NaN,
+  spearmanRho: c.spearman_rho ?? Number.NaN,
+}));
 
 /**
- * Amostra representativa da Grade Espacial de Células de 1 km (~0.01°) de Recife
- * Processada com Landsat 8/9 ST_B10 + MapBiomas Coleção 11
+ * Amostra ILUSTRATIVA de 18 células de 1 km² (origem não verificada).
+ * AUDITORIA 2026-12: os dados foram movidos para data/grade_recife_amostra.json.
+ * Não é a base de 284 células citada na tabela de correlações.
  */
 export interface SpatialGridCell {
   cellId: string;
@@ -361,26 +338,16 @@ export interface SpatialGridCell {
   fracaoValida: number;
 }
 
-export const RECIFE_SPATIAL_GRID: SpatialGridCell[] = [
-  { cellId: "L02_C04", lat: -8.015, lon: -34.945, bairroReferencia: "Dois Irmãos / Reserva", coberturaVerdeAmplaPct: 84.2, vegetacaoNativaPct: 76.8, temperaturaSuperficieC: 27.8, fracaoValida: 0.98 },
-  { cellId: "L02_C05", lat: -8.015, lon: -34.935, bairroReferencia: "Dois Irmãos / Campus UFRPE", coberturaVerdeAmplaPct: 62.5, vegetacaoNativaPct: 48.1, temperaturaSuperficieC: 29.4, fracaoValida: 0.95 },
-  { cellId: "L03_C06", lat: -8.025, lon: -34.925, bairroReferencia: "Casa Forte / Poço", coberturaVerdeAmplaPct: 41.8, vegetacaoNativaPct: 22.3, temperaturaSuperficieC: 30.6, fracaoValida: 0.97 },
-  { cellId: "L03_C07", lat: -8.025, lon: -34.915, bairroReferencia: "Espinheiro / Jaqueira", coberturaVerdeAmplaPct: 28.4, vegetacaoNativaPct: 12.0, temperaturaSuperficieC: 32.2, fracaoValida: 0.96 },
-  { cellId: "L04_C08", lat: -8.035, lon: -34.895, bairroReferencia: "Santo Amaro Norte", coberturaVerdeAmplaPct: 8.2, vegetacaoNativaPct: 3.1, temperaturaSuperficieC: 36.4, fracaoValida: 0.94 },
-  { cellId: "L04_C09", lat: -8.045, lon: -34.885, bairroReferencia: "Santo Amaro / Agamenon", coberturaVerdeAmplaPct: 5.4, vegetacaoNativaPct: 1.8, temperaturaSuperficieC: 37.1, fracaoValida: 0.92 },
-  { cellId: "L05_C08", lat: -8.055, lon: -34.890, bairroReferencia: "Boa Vista Central", coberturaVerdeAmplaPct: 7.9, vegetacaoNativaPct: 2.2, temperaturaSuperficieC: 36.3, fracaoValida: 0.95 },
-  { cellId: "L05_C07", lat: -8.055, lon: -34.900, bairroReferencia: "Derby / Ilha do Leite", coberturaVerdeAmplaPct: 14.1, vegetacaoNativaPct: 5.6, temperaturaSuperficieC: 34.8, fracaoValida: 0.96 },
-  { cellId: "L06_C06", lat: -8.065, lon: -34.910, bairroReferencia: "Afogados / Bacia Tejipió", coberturaVerdeAmplaPct: 11.2, vegetacaoNativaPct: 4.8, temperaturaSuperficieC: 35.5, fracaoValida: 0.93 },
-  { cellId: "L06_C07", lat: -8.065, lon: -34.900, bairroReferencia: "Imbiribeira Norte / Shopping", coberturaVerdeAmplaPct: 12.6, vegetacaoNativaPct: 6.1, temperaturaSuperficieC: 34.9, fracaoValida: 0.95 },
-  { cellId: "L07_C08", lat: -8.075, lon: -34.895, bairroReferencia: "Parque dos Mangues / Pina", coberturaVerdeAmplaPct: 68.7, vegetacaoNativaPct: 64.2, temperaturaSuperficieC: 28.9, fracaoValida: 0.91 },
-  { cellId: "L08_C09", lat: -8.095, lon: -34.890, bairroReferencia: "Boa Viagem Orla", coberturaVerdeAmplaPct: 13.5, vegetacaoNativaPct: 4.2, temperaturaSuperficieC: 33.2, fracaoValida: 0.97 },
-  { cellId: "L08_C07", lat: -8.095, lon: -34.915, bairroReferencia: "Imbiribeira Sul / Lagoa Araçá", coberturaVerdeAmplaPct: 16.8, vegetacaoNativaPct: 8.5, temperaturaSuperficieC: 33.8, fracaoValida: 0.94 },
-  { cellId: "L09_C05", lat: -8.115, lon: -34.945, bairroReferencia: "Ibura / UR-1 Encostas", coberturaVerdeAmplaPct: 18.2, vegetacaoNativaPct: 9.4, temperaturaSuperficieC: 35.1, fracaoValida: 0.92 },
-  { cellId: "L09_C06", lat: -8.115, lon: -34.935, bairroReferencia: "Ibura / Jordão Baixo", coberturaVerdeAmplaPct: 12.1, vegetacaoNativaPct: 5.0, temperaturaSuperficieC: 35.9, fracaoValida: 0.93 },
-  { cellId: "L07_C04", lat: -8.075, lon: -34.950, bairroReferencia: "Curado / Jardim São Paulo", coberturaVerdeAmplaPct: 29.5, vegetacaoNativaPct: 15.6, temperaturaSuperficieC: 32.7, fracaoValida: 0.96 },
-  { cellId: "L04_C04", lat: -8.045, lon: -34.955, bairroReferencia: "Várzea / Campus UFPE", coberturaVerdeAmplaPct: 46.2, vegetacaoNativaPct: 24.8, temperaturaSuperficieC: 30.2, fracaoValida: 0.98 },
-  { cellId: "L03_C03", lat: -8.035, lon: -34.975, bairroReferencia: "Caxangá / Mata do Engenho Uchôa", coberturaVerdeAmplaPct: 58.9, vegetacaoNativaPct: 42.1, temperaturaSuperficieC: 29.1, fracaoValida: 0.97 },
-];
+export const RECIFE_SPATIAL_GRID: SpatialGridCell[] = AMOSTRA_CELULAS.map((c) => ({
+  cellId: c.cell_id,
+  lat: c.lat,
+  lon: c.lon,
+  bairroReferencia: c.bairro_referencia,
+  coberturaVerdeAmplaPct: c.cobertura_verde_ampla_pct,
+  vegetacaoNativaPct: c.vegetacao_nativa_pct,
+  temperaturaSuperficieC: c.temperatura_superficie_c,
+  fracaoValida: c.fracao_valida,
+}));
 
 /**
  * Camadas Sazonais de LST Landsat 8/9 para Recife (2025)

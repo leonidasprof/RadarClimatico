@@ -10,6 +10,7 @@ import {
   type SpatialGridCell,
   type RmrMunicipality,
 } from "./arboris-geodata";
+import { ESTATISTICAS } from "@/lib/estatisticas";
 
 export interface LinearRegressionResult {
   slope: number;       // Coeficiente angular (m)
@@ -31,15 +32,17 @@ export function calculateSpatialLinearRegression(
 ): LinearRegressionResult {
   const n = cells.length;
   if (n < 2) {
+    // AUDITORIA 2026-12: antes retornava valores fixos (-0.11, 36.8, r=-0.64...) sem base.
+    const nan = Number.NaN;
     return {
-      slope: -0.11,
-      intercept: 36.8,
-      r: -0.64,
-      r2: 0.41,
-      equation: "y = -0.11x + 36.8",
-      predictedTempAtZeroGreen: 36.8,
-      predictedTempAt30Pct: 33.5,
-      predictedTempAt60Pct: 30.2,
+      slope: nan,
+      intercept: nan,
+      r: nan,
+      r2: nan,
+      equation: "regressão indisponível (n < 2)",
+      predictedTempAtZeroGreen: nan,
+      predictedTempAt30Pct: nan,
+      predictedTempAt60Pct: nan,
     };
   }
 
@@ -104,8 +107,9 @@ export function getMetropolitanHeatInsights() {
 }
 
 /**
- * Exporta a grade espacial de 1 km de Recife em formato CSV exatamente compatível com o Colab
- * Arquivo: arboris_grade_verde_temperatura_2023.csv
+ * Exporta EXATAMENTE as células usadas no gráfico de dispersão e na regressão exibida
+ * (amostra ilustrativa de 18 células, data/grade_recife_amostra.json).
+ * A coluna "status" deixa explícito que não é a base de 284 células.
  */
 export function generateRecifeGridCsvBlob(): Blob {
   const headers = [
@@ -120,6 +124,7 @@ export function generateRecifeGridCsvBlob(): Blob {
     "lst_valida",
     "ano_mapbiomas",
     "ano_landsat",
+    "status",
   ];
 
   const rows = RECIFE_SPATIAL_GRID.map((c) => [
@@ -132,8 +137,9 @@ export function generateRecifeGridCsvBlob(): Blob {
     "NaN", // Ausente no MapBiomas conforme metodologia oficial Arboris
     c.temperaturaSuperficieC,
     c.fracaoValida,
-    2021,
-    2021,
+    ESTATISTICAS.anos.mapbiomas,
+    ESTATISTICAS.anos.landsat,
+    "amostra_ilustrativa",
   ]);
 
   const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
@@ -142,7 +148,7 @@ export function generateRecifeGridCsvBlob(): Blob {
 
 /**
  * Exporta a tabela das correlações de Pearson com IC95% (Fisher) e p-valor
- * Arquivo: arboris_correlacoes_2023.csv
+ * Inclui a coluna "status" (pendente_de_validacao enquanto a base completa não existir).
  */
 export function generateCorrelationsCsvBlob(): Blob {
   const headers = [
@@ -156,6 +162,7 @@ export function generateCorrelationsCsvBlob(): Blob {
     "spearman_rho",
     "ano_mapbiomas",
     "ano_landsat",
+    "status",
   ];
 
   const rows = ARBORIS_STATISTICAL_CORRELATIONS.map((c) => [
@@ -167,8 +174,9 @@ export function generateCorrelationsCsvBlob(): Blob {
     isNaN(c.ic95Inf) ? "NaN" : c.ic95Inf,
     isNaN(c.ic95Sup) ? "NaN" : c.ic95Sup,
     isNaN(c.spearmanRho) ? "NaN" : c.spearmanRho,
-    2021,
-    2021,
+    ESTATISTICAS.anos.mapbiomas,
+    ESTATISTICAS.anos.landsat,
+    c.status,
   ]);
 
   const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");

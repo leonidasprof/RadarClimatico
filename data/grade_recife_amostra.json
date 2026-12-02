@@ -1,0 +1,188 @@
+{
+  "_descricao": "Amostra de 18 células de 1 km² que estava escrita à mão em src/lib/geo-services/arboris-geodata.ts (RECIFE_SPATIAL_GRID). Origem não verificada: não há no repositório o processamento GEE que a gerou. NÃO é a base de 284 células.",
+  "status": "ilustrativo",
+  "ano_mapbiomas": 2021,
+  "ano_landsat": 2021,
+  "celulas": [
+    {
+      "cell_id": "L02_C04",
+      "lat": -8.015,
+      "lon": -34.945,
+      "bairro_referencia": "Dois Irmãos / Reserva",
+      "cobertura_verde_ampla_pct": 84.2,
+      "vegetacao_nativa_pct": 76.8,
+      "temperatura_superficie_c": 27.8,
+      "fracao_valida": 0.98
+    },
+    {
+      "cell_id": "L02_C05",
+      "lat": -8.015,
+      "lon": -34.935,
+      "bairro_referencia": "Dois Irmãos / Campus UFRPE",
+      "cobertura_verde_ampla_pct": 62.5,
+      "vegetacao_nativa_pct": 48.1,
+      "temperatura_superficie_c": 29.4,
+      "fracao_valida": 0.95
+    },
+    {
+      "cell_id": "L03_C06",
+      "lat": -8.025,
+      "lon": -34.925,
+      "bairro_referencia": "Casa Forte / Poço",
+      "cobertura_verde_ampla_pct": 41.8,
+      "vegetacao_nativa_pct": 22.3,
+      "temperatura_superficie_c": 30.6,
+      "fracao_valida": 0.97
+    },
+    {
+      "cell_id": "L03_C07",
+      "lat": -8.025,
+      "lon": -34.915,
+      "bairro_referencia": "Espinheiro / Jaqueira",
+      "cobertura_verde_ampla_pct": 28.4,
+      "vegetacao_nativa_pct": 12.0,
+      "temperatura_superficie_c": 32.2,
+      "fracao_valida": 0.96
+    },
+    {
+      "cell_id": "L04_C08",
+      "lat": -8.035,
+      "lon": -34.895,
+      "bairro_referencia": "Santo Amaro Norte",
+      "cobertura_verde_ampla_pct": 8.2,
+      "vegetacao_nativa_pct": 3.1,
+      "temperatura_superficie_c": 36.4,
+      "fracao_valida": 0.94
+    },
+    {
+      "cell_id": "L04_C09",
+      "lat": -8.045,
+      "lon": -34.885,
+      "bairro_referencia": "Santo Amaro / Agamenon",
+      "cobertura_verde_ampla_pct": 5.4,
+      "vegetacao_nativa_pct": 1.8,
+      "temperatura_superficie_c": 37.1,
+      "fracao_valida": 0.92
+    },
+    {
+      "cell_id": "L05_C08",
+      "lat": -8.055,
+      "lon": -34.89,
+      "bairro_referencia": "Boa Vista Central",
+      "cobertura_verde_ampla_pct": 7.9,
+      "vegetacao_nativa_pct": 2.2,
+      "temperatura_superficie_c": 36.3,
+      "fracao_valida": 0.95
+    },
+    {
+      "cell_id": "L05_C07",
+      "lat": -8.055,
+      "lon": -34.9,
+      "bairro_referencia": "Derby / Ilha do Leite",
+      "cobertura_verde_ampla_pct": 14.1,
+      "vegetacao_nativa_pct": 5.6,
+      "temperatura_superficie_c": 34.8,
+      "fracao_valida": 0.96
+    },
+    {
+      "cell_id": "L06_C06",
+      "lat": -8.065,
+      "lon": -34.91,
+      "bairro_referencia": "Afogados / Bacia Tejipió",
+      "cobertura_verde_ampla_pct": 11.2,
+      "vegetacao_nativa_pct": 4.8,
+      "temperatura_superficie_c": 35.5,
+      "fracao_valida": 0.93
+    },
+    {
+      "cell_id": "L06_C07",
+      "lat": -8.065,
+      "lon": -34.9,
+      "bairro_referencia": "Imbiribeira Norte / Shopping",
+      "cobertura_verde_ampla_pct": 12.6,
+      "vegetacao_nativa_pct": 6.1,
+      "temperatura_superficie_c": 34.9,
+      "fracao_valida": 0.95
+    },
+    {
+      "cell_id": "L07_C08",
+      "lat": -8.075,
+      "lon": -34.895,
+      "bairro_referencia": "Parque dos Mangues / Pina",
+      "cobertura_verde_ampla_pct": 68.7,
+      "vegetacao_nativa_pct": 64.2,
+      "temperatura_superficie_c": 28.9,
+      "fracao_valida": 0.91
+    },
+    {
+      "cell_id": "L08_C09",
+      "lat": -8.095,
+      "lon": -34.89,
+      "bairro_referencia": "Boa Viagem Orla",
+      "cobertura_verde_ampla_pct": 13.5,
+      "vegetacao_nativa_pct": 4.2,
+      "temperatura_superficie_c": 33.2,
+      "fracao_valida": 0.97
+    },
+    {
+      "cell_id": "L08_C07",
+      "lat": -8.095,
+      "lon": -34.915,
+      "bairro_referencia": "Imbiribeira Sul / Lagoa Araçá",
+      "cobertura_verde_ampla_pct": 16.8,
+      "vegetacao_nativa_pct": 8.5,
+      "temperatura_superficie_c": 33.8,
+      "fracao_valida": 0.94
+    },
+    {
+      "cell_id": "L09_C05",
+      "lat": -8.115,
+      "lon": -34.945,
+      "bairro_referencia": "Ibura / UR-1 Encostas",
+      "cobertura_verde_ampla_pct": 18.2,
+      "vegetacao_nativa_pct": 9.4,
+      "temperatura_superficie_c": 35.1,
+      "fracao_valida": 0.92
+    },
+    {
+      "cell_id": "L09_C06",
+      "lat": -8.115,
+      "lon": -34.935,
+      "bairro_referencia": "Ibura / Jordão Baixo",
+      "cobertura_verde_ampla_pct": 12.1,
+      "vegetacao_nativa_pct": 5.0,
+      "temperatura_superficie_c": 35.9,
+      "fracao_valida": 0.93
+    },
+    {
+      "cell_id": "L07_C04",
+      "lat": -8.075,
+      "lon": -34.95,
+      "bairro_referencia": "Curado / Jardim São Paulo",
+      "cobertura_verde_ampla_pct": 29.5,
+      "vegetacao_nativa_pct": 15.6,
+      "temperatura_superficie_c": 32.7,
+      "fracao_valida": 0.96
+    },
+    {
+      "cell_id": "L04_C04",
+      "lat": -8.045,
+      "lon": -34.955,
+      "bairro_referencia": "Várzea / Campus UFPE",
+      "cobertura_verde_ampla_pct": 46.2,
+      "vegetacao_nativa_pct": 24.8,
+      "temperatura_superficie_c": 30.2,
+      "fracao_valida": 0.98
+    },
+    {
+      "cell_id": "L03_C03",
+      "lat": -8.035,
+      "lon": -34.975,
+      "bairro_referencia": "Caxangá / Mata do Engenho Uchôa",
+      "cobertura_verde_ampla_pct": 58.9,
+      "vegetacao_nativa_pct": 42.1,
+      "temperatura_superficie_c": 29.1,
+      "fracao_valida": 0.97
+    }
+  ]
+}

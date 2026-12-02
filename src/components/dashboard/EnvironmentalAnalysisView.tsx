@@ -32,6 +32,8 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { toast } from "sonner";
+import { DataStatusBadge } from "@/components/DataStatusBadge";
+import { ESTATISTICAS, CORRELACAO_VERDE, fmtBR } from "@/lib/estatisticas";
 
 interface EnvironmentalAnalysisViewProps {
   onSelectMunicipality?: (municipality: RmrMunicipality) => void;
@@ -60,13 +62,13 @@ export function EnvironmentalAnalysisView({
   // Download dos CSVs oficiais
   const handleDownloadGridCsv = () => {
     const blob = generateRecifeGridCsvBlob();
-    downloadBlob(blob, "arboris_grade_verde_temperatura_2023.csv");
-    toast.success("Grade espacial de Recife (1 km) exportada em CSV.");
+    downloadBlob(blob, `arboris_grade_amostra_${RECIFE_SPATIAL_GRID.length}celulas_${ESTATISTICAS.anos.landsat}.csv`);
+    toast.success(`Amostra ilustrativa de ${RECIFE_SPATIAL_GRID.length} células exportada em CSV (não é a base completa).`);
   };
 
   const handleDownloadCorrCsv = () => {
     const blob = generateCorrelationsCsvBlob();
-    downloadBlob(blob, "arboris_correlacoes_2023.csv");
+    downloadBlob(blob, `arboris_correlacoes_${ESTATISTICAS.anos.landsat}_${ESTATISTICAS.status}.csv`);
     toast.success("Matriz de correlações de Pearson exportada em CSV.");
   };
 
@@ -140,7 +142,7 @@ export function EnvironmentalAnalysisView({
             <button
               onClick={handleDownloadGridCsv}
               className="flex items-center gap-1.5 rounded-lg border border-border bg-card/80 px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
-              title="Baixar CSV com as células da grade espacial de 1 km de Recife"
+              title={`Baixar CSV com as ${RECIFE_SPATIAL_GRID.length} células do gráfico (amostra ilustrativa)`}
             >
               <Download className="h-3.5 w-3.5 text-primary" />
               <span>Grade Recife (.CSV)</span>
@@ -201,14 +203,23 @@ export function EnvironmentalAnalysisView({
               <BarChart3 className="h-3.5 w-3.5 text-sky-400" />
               Correlação de Pearson (r)
             </span>
-            <span className="font-mono text-[10px] font-bold text-sky-400">R² = 40,7%</span>
+            <span className="font-mono text-[10px] font-bold text-sky-400">
+              R² = {fmtBR((CORRELACAO_VERDE.r2 ?? Number.NaN) * 100)}%
+            </span>
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-sky-400">
-            r = -0,638
+            r = {fmtBR(CORRELACAO_VERDE.pearson_r ?? Number.NaN, 3)}
           </p>
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-            p &lt; 0,0001 · IC 95%: [-0,718, -0,543]
+            n = {CORRELACAO_VERDE.n} · IC 95%: [{fmtBR(CORRELACAO_VERDE.ic95_inf ?? Number.NaN, 3)}; {fmtBR(CORRELACAO_VERDE.ic95_sup ?? Number.NaN, 3)}]
           </p>
+          {ESTATISTICAS.status !== "recalculado" && (
+            <DataStatusBadge
+              status="pendente"
+              className="mt-1.5"
+              title="Valores declarados no código; a base completa de células não está no repositório e eles não foram recalculados."
+            />
+          )}
         </div>
 
         {/* Mitigação Térmica Biofísica */}
@@ -255,7 +266,8 @@ export function EnvironmentalAnalysisView({
                   Dispersão Espacial: Cobertura Verde Ampla × Temperatura de Superfície (LST)
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Cada ponto representa uma célula georreferenciada de 1 km² em Recife.
+                  Cada ponto representa uma célula de 1 km² em Recife · amostra de {RECIFE_SPATIAL_GRID.length} células (n = {RECIFE_SPATIAL_GRID.length}), r da amostra = {fmtBR(regression.r, 3)}.{" "}
+                  <DataStatusBadge status="amostra" title="Amostra escrita à mão no código, origem não verificada. Não é a base de 284 células da tabela." />
                 </p>
               </div>
               <span className="rounded bg-secondary px-2 py-0.5 font-mono text-[11px] text-muted-foreground shrink-0">
@@ -312,7 +324,7 @@ export function EnvironmentalAnalysisView({
             {/* Legenda dos Eixos do Gráfico */}
             <div className="flex justify-between font-mono text-[10px] text-muted-foreground px-2">
               <span>0% Cobertura (solo exposto/asfalto)</span>
-              <span className="text-primary font-semibold">Linha de Regressão: -0.11 °C por +1% verde</span>
+              <span className="text-primary font-semibold">Linha de Regressão (amostra): {fmtBR(regression.slope, 3)} °C por +1 p.p. verde</span>
               <span>90% Cobertura (Mata Atlântica/mangue)</span>
             </div>
 
@@ -344,8 +356,13 @@ export function EnvironmentalAnalysisView({
           {/* Matriz Estatística das Correlações Oficiais do Arboris */}
           <div className="panel p-5 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Tabela Oficial de Correlações Estatísticas (Projeto Arboris)
+              Tabela de Correlações Estatísticas (Projeto Arboris)
             </h4>
+            {ESTATISTICAS.status !== "recalculado" && (
+              <p className="text-[10px] text-amber-700 dark:text-amber-400 leading-relaxed">
+                <DataStatusBadge status="pendente" /> {ESTATISTICAS.motivo_status}
+              </p>
+            )}
 
             <div className="overflow-x-auto rounded-lg border border-border/70">
               <table className="w-full text-left text-xs">
@@ -375,10 +392,10 @@ export function EnvironmentalAnalysisView({
                         {isNaN(c.r2) ? "NaN*" : (c.r2 * 100).toFixed(1) + "%"}
                       </td>
                       <td className="py-2.5 px-3 text-center text-emerald-400">
-                        {isNaN(c.pValor) ? "NaN*" : "< 0,0001"}
+                        {isNaN(c.pValor) ? "NaN*" : c.pValor < 0.0001 ? "< 0,0001" : fmtBR(c.pValor, 4)}
                       </td>
                       <td className="py-2.5 px-3 text-center text-muted-foreground">
-                        {isNaN(c.ic95Inf) ? "Ausente" : `[${c.ic95Inf.toFixed(2)}, ${c.ic95Sup.toFixed(2)}]`}
+                        {isNaN(c.ic95Inf) ? "Ausente" : `[${fmtBR(c.ic95Inf, 3)}; ${fmtBR(c.ic95Sup, 3)}]`}
                       </td>
                     </tr>
                   ))}
