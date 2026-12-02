@@ -185,6 +185,7 @@ export function VegetationCoverView({
           <span className="text-[11px] text-muted-foreground flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5 text-amber-500" />
             Mudas Necessárias
+            <DataStatusBadge status="ilustrativo" title="Mudas por bairro fixas no código (radar-data.ts), sem fórmula nem fonte." />
           </span>
           <p className="mt-1.5 flex items-baseline gap-1 font-display text-2xl font-bold">
             <span className="text-amber-500">{zoneA.treesNeeded > 0 ? zoneA.treesNeeded.toLocaleString() : "0"}</span>
@@ -529,7 +530,10 @@ export function VegetationCoverView({
                 <th className="pb-3 font-medium">Cobertura Atual (%)</th>
                 <th className="pb-3 font-medium">Meta Recomendada</th>
                 <th className="pb-3 font-medium">Déficit Arbóreo (%)</th>
-                <th className="pb-3 font-medium">Árvores Necessárias</th>
+                <th className="pb-3 font-medium">
+                  Árvores Necessárias{" "}
+                  <DataStatusBadge status="ilustrativo" title="Mudas por bairro fixas no código (radar-data.ts), sem fórmula nem fonte. Sem somatório." />
+                </th>
                 <th className="pb-3 font-medium">NDVI Médio</th>
                 <th className="pb-3 font-medium">Prioridade</th>
                 <th className="pb-3 font-medium text-right">Ação</th>

@@ -11,7 +11,6 @@ import {
 import {
   calculateSpatialLinearRegression,
   generateRmrMunicipiosCsvBlob,
-  getMetropolitanHeatInsights,
 } from "@/lib/geo-services/climate-analytics";
 import {
   Trees,
@@ -27,7 +26,6 @@ import {
   ArrowRight,
   Filter,
   BarChart3,
-  ShieldAlert,
 } from "lucide-react";
 import { toast } from "sonner";
 import { DataStatusBadge } from "@/components/DataStatusBadge";
@@ -68,7 +66,6 @@ export function EnvironmentalAnalysisView({
   const moranRmr = moranResiduos("rmr");
   const mitigacao = textoMitigacaoEspacial();
   const espacial = MODELO_ESPACIAL_RECIFE_VERDE;
-  const insights = getMetropolitanHeatInsights();
 
   // Filtro dos municípios da RMR
   const filteredMunicipalities = RMR_MUNICIPALITIES.filter((m) => {
@@ -210,7 +207,7 @@ export function EnvironmentalAnalysisView({
       </div>
 
       {/* Cards de Métricas e Validação com a Referência Oficial */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {/* Referência MapBiomas */}
         <div className="panel p-4 border-l-4 border-emerald-500">
           <div className="flex items-center justify-between text-muted-foreground text-xs">
@@ -276,26 +273,8 @@ export function EnvironmentalAnalysisView({
           {!DADOS_DISPONIVEIS && <DataStatusBadge status="pendente" className="mt-1.5" title={AVISO_SEM_DADOS} />}
         </div>
 
-        {/* Demanda de Mudas na RMR */}
-        <div className="panel p-4 border-l-4 border-amber-500">
-          <div className="flex items-center justify-between text-muted-foreground text-xs">
-            <span className="font-semibold flex items-center gap-1.5">
-              <ShieldAlert className="h-3.5 w-3.5 text-amber-400" />
-              Meta de Mudas na RMR
-            </span>
-          </div>
-          <p className="mt-2 font-display text-2xl font-bold text-amber-400">
-            {insights.totalMudasRMR.toLocaleString("pt-BR")}
-          </p>
-          <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-            Soma das metas dos 14 municípios · critério de cálculo não documentado
-          </p>
-          <DataStatusBadge
-            status="ilustrativo"
-            className="mt-1.5"
-            title="As mudas por município estão fixas no código (arboris-geodata.ts), sem fórmula nem fonte."
-          />
-        </div>
+        {/* AUDITORIA 2026-12 (ajuste 3b): card "Meta de Mudas na RMR" oculto. Era a soma das mudas
+            por município fixas em arboris-geodata.ts, sem fórmula nem fonte. */}
       </div>
 
       {/* Grid Principal: Gráfico de Dispersão e Tabela de Correlações */}

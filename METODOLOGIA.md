@@ -266,6 +266,10 @@ copa.** O "padrão OMS" foi retirado do painel.
 8. Ajustes por bairro, cobertura por bairro, população exposta (318 mil, +12%, 62%), efeito da
    brisa (−3,4 °C), metas de mudas, tabela municipal da RMR (LST, IVS, prioridade), séries da
    tela Comparação & Histórico e a série de saúde das UPAs são ilustrativos, sem fonte.
+   As pessoas vulneráveis por bairro (ex.: 7.400 em Santo Amaro) não têm cálculo com o Censo
+   IBGE 2022: aparecem com selo de dado ilustrativo, fora do boletim e do SMS, e não ordenam os
+   bairros. O card com a soma das mudas da RMR foi ocultado; mudas por bairro têm selo e não são
+   somadas.
 9. Open-Meteo é saída de modelo em grade, não captura a variação dentro dos bairros.
 
 ## 9. Unidades de saúde de referência

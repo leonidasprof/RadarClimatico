@@ -229,7 +229,7 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
             (r.day.hoursAtOrAboveAlert
               ? ` (${r.day.hoursAtOrAboveAlert}h em nível ≥ Alerta)`
               : "") +
-            ` · ${r.zone.vulnerableGroups.toLocaleString("pt-BR")} pessoas vulneráveis · ref. ${r.zone.upaReference}`,
+            ` · ref. ${r.zone.upaReference}`,
         );
       }
       lines.push("");
@@ -348,10 +348,11 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
           <p className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1">
             Pessoas vulneráveis expostas
           </p>
-          <p className="text-2xl font-bold tabular-nums flex items-center gap-1.5">
-            <Users className="h-5 w-5 text-muted-foreground" />
+          <p className="text-2xl font-bold tabular-nums flex items-center gap-1.5 text-muted-foreground">
+            <Users className="h-5 w-5" />
             {peopleAtRisk.toLocaleString("pt-BR")}
           </p>
+          <DataStatusBadge status="ilustrativo" className="mt-1" title="Valor por bairro fixo no código (radar-data.ts), sem cálculo documentado com o Censo IBGE 2022. Não entra no boletim, no SMS nem na ordem dos bairros." />
         </div>
       </div>
 
@@ -411,7 +412,10 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
                   <th className="py-1.5 pr-2 font-medium text-right">Índ. calor</th>
                   <th className="py-1.5 pr-2 font-medium text-right">Pico</th>
                   <th className="py-1.5 pr-2 font-medium text-right">Horas ≥ Alerta</th>
-                  <th className="py-1.5 font-medium text-right">Vulneráveis</th>
+                  <th className="py-1.5 font-medium text-right">
+                    Vulneráveis{" "}
+                    <DataStatusBadge status="ilustrativo" title="Valor por bairro fixo no código (radar-data.ts), sem cálculo documentado com o Censo IBGE 2022. Não entra no boletim, no SMS nem na ordem dos bairros." />
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -437,7 +441,7 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
                     <td className="py-2 pr-2 text-right font-mono tabular-nums">
                       {r.day.hoursAtOrAboveAlert}h
                     </td>
-                    <td className="py-2 text-right font-mono tabular-nums">
+                    <td className="py-2 text-right font-mono tabular-nums text-muted-foreground">
                       {r.zone.vulnerableGroups.toLocaleString("pt-BR")}
                     </td>
                   </tr>
