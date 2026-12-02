@@ -1,4 +1,9 @@
 import { BAIRROS_REAIS } from "@/lib/estatisticas";
+import {
+  alertLevelFromHeatLevel,
+  classifyHeat,
+  type HeatLevelId,
+} from "@/lib/geo-services/heat-index";
 export type Zone = {
   id: string;
   name: string;
@@ -23,6 +28,9 @@ export type Zone = {
   vulnerableGroups: number; // Crianças <5 anos e idosos >65 anos expostos
   sanitationDeficitPct: number; // % domicílios com déficit de saneamento
   upaReference: string; // Unidade de Saúde / UPA de referência territorial
+  // Classificação de calor da condição atual (heat-index.ts), preenchida pelo serviço em tempo real
+  heatIndex?: number;
+  heatLevel?: HeatLevelId;
 };
 
 export const zones: Zone[] = [
@@ -231,6 +239,13 @@ for (const z of zones) {
     ZONE_CANOPY_SOURCE[z.id] = "estimativa";
   }
 }
+// Classe inicial (antes da primeira sincronização) pela mesma regra do Alerta de Calor.
+for (const z of zones) {
+  const c = classifyHeat(z.temp, z.humidity, z.canopy);
+  z.rating = c.rating;
+  z.heatIndex = c.heatIndex;
+  z.heatLevel = c.level.id;
+}
 export const ALL_ZONE_CANOPY_ESTIMATED = Object.values(ZONE_CANOPY_SOURCE).every((v) => v === "estimativa");
 
 export type RatingDefinition = {
@@ -247,7 +262,7 @@ export const ratingDefinitions: Record<"A" | "B" | "C" | "D" | "E", RatingDefini
     rating: "A",
     name: "Excelente / Refúgio Climático",
     shortDesc: "Baixo estresse e alto conforto térmico",
-    fullDesc: "Microclima favorável e protetor, sensação térmica amena (≤32 °C) e alta cobertura arbórea (>50%). Risco nulo à saúde pública.",
+    fullDesc: "Índice de Calor NOAA abaixo de 32 °C (nível Normal) e cobertura vegetal de 35% ou mais.",
     color: "oklch(0.68 0.18 142)",
     urgency: "Preservação",
   },
@@ -255,7 +270,7 @@ export const ratingDefinitions: Record<"A" | "B" | "C" | "D" | "E", RatingDefini
     rating: "B",
     name: "Favorável / Seguro",
     shortDesc: "Microclima estável e equilibrado",
-    fullDesc: "Microclima estável, boa arborização (30–50%), baixo estresse térmico para a população e boa retenção de umidade.",
+    fullDesc: "Índice de Calor NOAA abaixo de 32 °C (nível Normal) e cobertura vegetal abaixo de 35%.",
     color: "oklch(0.75 0.14 125)",
     urgency: "Preventivo",
   },
@@ -263,7 +278,7 @@ export const ratingDefinitions: Record<"A" | "B" | "C" | "D" | "E", RatingDefini
     rating: "C",
     name: "Moderado / Atenção",
     shortDesc: "Desconforto pontual em horários de pico",
-    fullDesc: "Desconforto térmico perceptível em picos diurnos, cobertura arbórea média (15–30%), requer hidratação preventiva para pedestres.",
+    fullDesc: "Índice de Calor NOAA de 32 a 37 °C (nível Atenção). Fadiga possível com exposição prolongada ao sol.",
     color: "var(--heat-3)",
     urgency: "Monitoramento",
   },
@@ -271,7 +286,7 @@ export const ratingDefinitions: Record<"A" | "B" | "C" | "D" | "E", RatingDefini
     rating: "D",
     name: "Alto Risco / Alerta",
     shortDesc: "Estresse térmico severo e pouca vegetação",
-    fullDesc: "Estresse térmico elevado (sensação >40 °C), déficit crítico de árvores (<15%), risco a idosos, crianças e trabalhadores ao ar livre.",
+    fullDesc: "Índice de Calor NOAA de 37 a 41 °C (nível Alerta). Conta como zona em criticidade e gera alerta Alto.",
     color: "var(--heat-4)",
     urgency: "Prioridade Alta",
   },
@@ -279,7 +294,7 @@ export const ratingDefinitions: Record<"A" | "B" | "C" | "D" | "E", RatingDefini
     rating: "E",
     name: "Crítico / Risco Extremo",
     shortDesc: "Ilha de calor crítica e urgência de ação",
-    fullDesc: "Ilha de calor severa (sensação >43 °C), solo impermeabilizado, alta vulnerabilidade social. Demanda resposta imediata da Defesa Civil.",
+    fullDesc: "Índice de Calor NOAA de 41 °C ou mais (nível Perigo ou Emergência). Conta como zona em criticidade e gera alerta Crítico.",
     color: "var(--heat-5)",
     urgency: "Despacho Imediato",
   },
@@ -634,15 +649,16 @@ export function evaluateWeatherAlerts(
   const updatedAlerts = [...currentAlerts];
 
   zonesList.forEach((zone) => {
-    const isCritical = zone.feels >= 41.0 || zone.temp >= 36.0;
-    const isHigh = (zone.feels >= 38.0 && zone.feels < 41.0) || (zone.temp >= 34.5 && zone.temp < 36.0);
-    const isModerate = zone.feels >= 36.0 && zone.humidity >= 65;
+    // Mesma regra do contador "Zonas em criticidade" e do Alerta de Calor (heat-index.ts):
+    // Índice de Calor NOAA → nível; Alerta gera alerta "alto", Perigo ou Emergência, "critico".
+    const heat = classifyHeat(zone.temp, zone.humidity, zone.canopy);
+    const derived = alertLevelFromHeatLevel(heat.level);
 
     // Procura se já existe alerta ativo para esse bairro
     const activeIndex = updatedAlerts.findIndex((a) => !a.notified && a.zone === zone.name);
 
-    if (isCritical || isHigh || isModerate) {
-      const level: AlertLevel = isCritical ? "critico" : isHigh ? "alto" : "moderado";
+    if (derived) {
+      const level: AlertLevel = derived;
 
       if (activeIndex === -1) {
         // Gera novo alerta ativo com dia e horário exato
@@ -650,12 +666,8 @@ export function evaluateWeatherAlerts(
           id: `dyn-${zone.id}-${Date.now()}`,
           level,
           zone: zone.name,
-          title: isCritical
-            ? `Onda de Calor Extrema: ${zone.name}`
-            : isHigh
-              ? `Anomalia Térmica Elevada: ${zone.name}`
-              : `Alerta Preventivo: Sobrecarga Térmica em ${zone.name}`,
-          detail: `Detectado em tempo real às ${timeStr}: Temperatura de ${zone.temp.toFixed(1)} °C e sensação térmica de ${zone.feels.toFixed(1)} °C. Limiar de risco operacional ultrapassado.`,
+          title: `Calor nível ${heat.level.label}: ${zone.name}`,
+          detail: `Condição às ${timeStr}: temperatura estimada de ${zone.temp.toFixed(1)} °C e Índice de Calor NOAA de ${heat.heatIndex.toFixed(1)} °C (nível ${heat.level.label}).`,
           date: dateStr,
           time: `Hoje às ${timeStr}`,
           recordedTemp: zone.temp,
@@ -671,6 +683,10 @@ export function evaluateWeatherAlerts(
         const tempDrop = (existing.recordedTemp || zone.temp) - zone.temp;
         updatedAlerts[activeIndex] = {
           ...existing,
+          // alertas gerados pela regra acompanham o nível atual do bairro
+          ...(existing.isDynamic
+            ? { level, title: `Calor nível ${heat.level.label}: ${zone.name}` }
+            : {}),
           currentTemp: zone.temp,
           conditionShift:
             tempDrop >= 2.0

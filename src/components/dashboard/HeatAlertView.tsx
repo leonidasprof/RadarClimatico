@@ -352,6 +352,13 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
         </div>
       </div>
 
+      <p className="text-[11px] text-muted-foreground">
+        Mesma regra do painel inicial: Índice de Calor NOAA com as faixas abaixo. O painel inicial
+        mostra a condição atual; aqui aparece a pior hora prevista de cada dia, por isso um bairro
+        pode estar em Atenção agora e em Alerta no pico. A sensação térmica do Open-Meteo é outro
+        índice e não é usada aqui.
+      </p>
+
       {/* Escala de níveis */}
       <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground -mb-2">
         <DataStatusBadge status="proposta" />

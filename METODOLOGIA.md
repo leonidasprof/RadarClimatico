@@ -186,7 +186,7 @@ coordenada do bairro, sem ajuste de ilha de calor. Se a API falhar, nenhum valor
 
 ## 5. Índice de calor
 
-Implementação: `heatIndexF` / `heatIndexC` em `src/lib/geo-services/heat-alert-service.ts`,
+Implementação: `heatIndexF` / `heatIndexC` em `src/lib/geo-services/heat-index.ts`,
 seguindo a NWS/NOAA (https://www.wpc.ncep.noaa.gov/html/heatindex_equation.shtml), com T em °F
 e RH em %:
 
@@ -216,6 +216,22 @@ Arquivo: `config/niveis_alerta.json`. Índice de calor em °C:
 faixas, e elas **não** são as da NOAA/NWS (Cuidado 27–32 °C, Cuidado extremo 32–39 °C,
 Perigo 39–51 °C, Perigo extremo ≥ 52 °C; https://www.weather.gov/ama/heatindex). O nível do
 dia é o da pior hora.
+
+**Mesma regra no painel inicial e no Alerta de Calor** (`src/lib/geo-services/heat-index.ts`):
+
+- Índice de Calor NOAA a partir da temperatura do ar e da umidade do bairro (Open-Meteo mais o
+  ajuste fixo de `config/ajuste_ilha_calor.json`, umidade limitada a 25–100%).
+- Nível pelas faixas acima.
+- Classe A a E do painel: Normal = A (cobertura vegetal ≥ 35%) ou B; Atenção = C; Alerta = D;
+  Perigo ou Emergência = E.
+- Zonas em criticidade = bairros em nível Alerta ou acima (classe D ou E).
+- Alertas do dia gerados pela regra: Alerta = alerta Alto; Perigo ou Emergência = alerta Crítico.
+  O número de alertas gerados é igual ao de zonas em criticidade (teste em `heat-index.test.ts`).
+
+A diferença entre os dois módulos é só o momento: o painel inicial classifica a condição atual;
+o Alerta de Calor classifica a pior hora prevista de cada dia (72h). A sensação térmica do
+Open-Meteo (`apparent_temperature`) é outro índice: aparece no painel apenas como informação e
+não entra em nenhuma classificação.
 
 A calibração com dados de saúde (atendimentos por desidratação e insolação) é uma etapa
 futura e depende de acesso aos registros da Secretaria de Saúde do Recife.

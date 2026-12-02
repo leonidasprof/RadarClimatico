@@ -552,7 +552,7 @@ function Kpis({ weather }: { weather?: RealtimeWeatherSnapshot | null }) {
             </div>
             {/* Sensação Térmica em Destaque Integrado */}
             <div className="mt-1 flex items-center gap-1.5 text-xs">
-              <span className="text-[11px] text-muted-foreground font-mono">Sensação:</span>
+              <span className="text-[11px] text-muted-foreground font-mono" title="apparent_temperature do Open-Meteo. Não é o Índice de Calor NOAA usado na classificação.">Sensação (Open-Meteo):</span>
               <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
                 {avgFeels} °C
               </span>
@@ -635,7 +635,7 @@ function Kpis({ weather }: { weather?: RealtimeWeatherSnapshot | null }) {
               <span className="text-sm font-normal text-muted-foreground">de {totalCount}</span>
             </div>
             <p className="text-[11px] font-mono text-muted-foreground mt-1">
-              Monitoramento contínuo
+              Condição atual
             </p>
           </div>
 
@@ -654,7 +654,7 @@ function Kpis({ weather }: { weather?: RealtimeWeatherSnapshot | null }) {
         </div>
 
         <div className="mt-2 pt-2 border-t border-border/50 font-mono text-[10px] text-muted-foreground">
-          <span>Classes de Severidade D e E</span>
+          <span>Nível Alerta ou acima · Índice de Calor NOAA</span>
         </div>
       </div>
 
@@ -720,7 +720,7 @@ function ThermalIndexTable({
                 Índice Térmico por bairro
                 <DataStatusBadge status="estimativa" title="Temperatura por bairro = previsão Open-Meteo + ajuste fixo por bairro (config/ajuste_ilha_calor.json). Estimativa: o notebook não tem dado real por bairro (0 de 8). Ver METODOLOGIA.md." />
               </h3>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Classificação de calor e sensação térmica</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">Classe pelo Índice de Calor NOAA, mesma regra do Alerta de Calor</p>
             </div>
             {onViewAll && (
               <button
@@ -741,7 +741,7 @@ function ThermalIndexTable({
                   <th className="py-2 px-2 font-normal">#</th>
                   <th className="py-2 px-2 font-normal">Bairro</th>
                   <th className="py-2 px-2 font-normal text-right">Temp. (°C)</th>
-                  <th className="py-2 px-2 font-normal text-right">Sensação (°C)</th>
+                  <th className="py-2 px-2 font-normal text-right" title="Índice de Calor NOAA, usado na classe">Índ. calor (°C)</th>
                   <th className="py-2 px-2 font-normal text-center">Classe</th>
                 </tr>
               </thead>
@@ -765,7 +765,7 @@ function ThermalIndexTable({
                       </td>
                       <td className="py-2.5 sm:py-3 px-2 text-right">{z.temp.toFixed(1).replace(".", ",")}</td>
                       <td className="py-2.5 sm:py-3 px-2 text-right text-muted-foreground">
-                        {z.feels.toFixed(1).replace(".", ",")}
+                        {z.heatIndex !== undefined ? z.heatIndex.toFixed(1).replace(".", ",") : "—"}
                       </td>
                       <td className="py-2.5 sm:py-3 px-2 text-center">
                         <span
@@ -786,6 +786,11 @@ function ThermalIndexTable({
             </table>
           </div>
         </div>
+
+        <p className="mt-2 text-[10px] leading-snug text-muted-foreground">
+          Condição atual. O Alerta de Calor usa a mesma regra sobre a previsão de 72h (pior hora do
+          dia). A sensação térmica do Open-Meteo é outro índice e não entra na classe.
+        </p>
 
         {/* Rodapé informativo preenchendo a base do bloco de forma harmoniosa */}
         <div className="mt-auto pt-3 border-t border-border/60 flex items-center justify-between text-[11px] font-mono text-muted-foreground">

@@ -6,6 +6,13 @@ import ajusteIlhaCalor from "../../../config/ajuste_ilha_calor.json";
  */
 
 import { zones as defaultZones, type Zone } from "../radar-data";
+import { CRITICAL_RANK, HEAT_LEVELS, clampHumidity, classifyHeat } from "./heat-index";
+
+/** Zonas em criticidade = bairros em nível Alerta ou acima (mesma regra do Alerta de Calor). */
+export function countCriticalZones(list: Zone[]): number {
+  return list.filter((z) => (HEAT_LEVELS.find((l) => l.id === z.heatLevel)?.rank ?? 0) >= CRITICAL_RANK)
+    .length;
+}
 
 export type WeatherIconType = "sun" | "cloud-sun" | "cloud" | "rain" | "cloud-lightning";
 
@@ -187,22 +194,20 @@ export async function fetchRealtimeRecifeWeather(): Promise<RealtimeWeatherSnaps
 
       const newTemp = Number((baseTemp + tempDelta).toFixed(1));
       const newFeels = Number((baseFeels + feelsDelta).toFixed(1));
-      const newHumidity = Math.max(30, Math.min(95, baseHumidity + humDelta));
+      const newHumidity = clampHumidity(baseHumidity + humDelta);
 
-      // Recalcula a classificação térmica biofísica real (A a E)
-      let newRating: "A" | "B" | "C" | "D" | "E" = z.rating;
-      if (newFeels <= 32.0 && z.canopy >= 35) newRating = "A";
-      else if (newFeels <= 35.0) newRating = "B";
-      else if (newFeels <= 38.5) newRating = "C";
-      else if (newFeels <= 42.0) newRating = "D";
-      else newRating = "E";
+      // Classe A a E pela mesma regra do Alerta de Calor (Índice de Calor NOAA, heat-index.ts).
+      // A sensação térmica (apparent_temperature) não entra na classificação.
+      const c = classifyHeat(newTemp, newHumidity, z.canopy);
 
       return {
         ...z,
         temp: newTemp,
         feels: newFeels,
         humidity: newHumidity,
-        rating: newRating,
+        rating: c.rating,
+        heatIndex: c.heatIndex,
+        heatLevel: c.level.id,
       };
     });
 
@@ -251,7 +256,7 @@ export async function fetchRealtimeRecifeWeather(): Promise<RealtimeWeatherSnaps
     const instantPeakZone = updatedZones.find((z) => z.feels === instantMaxFeels)?.name || "Santo Amaro";
     const instantMaxTemp = Number(Math.max(...updatedZones.map((z) => z.temp)).toFixed(1));
     const instantPeakTempZone = updatedZones.find((z) => z.temp === instantMaxTemp)?.name || "Santo Amaro";
-    const critCount = updatedZones.filter((z) => z.rating === "D" || z.rating === "E").length;
+    const critCount = countCriticalZones(updatedZones);
 
     // Identifica o pico previsto na curva horária para o painel de previsão (HourlyPanel)
     const peakRecord = [...finalHourly].sort((a, b) => b.t - a.t)[0] || { h: "14h", t: 34.5 };
@@ -562,21 +567,17 @@ function getResilientFallbackSnapshot(): RealtimeWeatherSnapshot {
 
     const newTemp = Number((baseTemp + tempDelta).toFixed(1));
     const newFeels = Number((baseFeels + feelsDelta).toFixed(1));
-    const newHumidity = Math.max(30, Math.min(95, baseHumidity + humDelta));
-
-    let newRating: "A" | "B" | "C" | "D" | "E" = z.rating;
-    if (newFeels <= 32.0 && z.canopy >= 35) newRating = "A";
-    else if (newFeels <= 35.0) newRating = "B";
-    else if (newFeels <= 38.5) newRating = "C";
-    else if (newFeels <= 42.0) newRating = "D";
-    else newRating = "E";
+    const newHumidity = clampHumidity(baseHumidity + humDelta);
+    const c = classifyHeat(newTemp, newHumidity, z.canopy);
 
     return {
       ...z,
       temp: newTemp,
       feels: newFeels,
       humidity: newHumidity,
-      rating: newRating,
+      rating: c.rating,
+      heatIndex: c.heatIndex,
+      heatLevel: c.level.id,
     };
   });
 
@@ -609,7 +610,7 @@ function getResilientFallbackSnapshot(): RealtimeWeatherSnapshot {
     fallbackHourly
   );
 
-  const critCount = updatedZones.filter((z) => z.rating === "D" || z.rating === "E").length;
+  const critCount = countCriticalZones(updatedZones);
 
     const fallbackAvgFeels = Number(
       (updatedZones.reduce((acc, z) => acc + z.feels, 0) / updatedZones.length).toFixed(1)
