@@ -1,3 +1,4 @@
+import ajusteIlhaCalor from "../../../config/ajuste_ilha_calor.json";
 /**
  * SERVIÇO METEOROLÓGICO EM TEMPO REAL (OPEN-METEO & NASA POWER)
  * Integração com APIs públicas abertas para sincronização de temperatura,
@@ -80,86 +81,33 @@ export interface ZoneCoordinates {
   name: string;
   lat: number;
   lon: number;
-  // Fator biofísico microclimático (Landsat 8/9 ST_B10 + MapBiomas 11)
+  // Ajuste fixo por bairro (config/ajuste_ilha_calor.json) — ilustrativo, sem regra documentada
   tempDelta: number;
   feelsDelta: number;
   humidityDelta: number;
 }
 
-export const RECIFE_ZONE_COORDINATES: Record<string, ZoneCoordinates> = {
-  "santo-amaro": {
-    id: "santo-amaro",
-    name: "Santo Amaro",
-    lat: -8.0460,
-    lon: -34.8870,
-    tempDelta: +2.4,
-    feelsDelta: +4.2,
-    humidityDelta: -6,
-  },
-  "boa-vista": {
-    id: "boa-vista",
-    name: "Boa Vista",
-    lat: -8.0570,
-    lon: -34.8940,
-    tempDelta: +1.8,
-    feelsDelta: +3.2,
-    humidityDelta: -4,
-  },
-  "afogados": {
-    id: "afogados",
-    name: "Afogados",
-    lat: -8.0770,
-    lon: -34.9080,
-    tempDelta: +1.2,
-    feelsDelta: +2.1,
-    humidityDelta: -2,
-  },
-  "imbiribeira": {
-    id: "imbiribeira",
-    name: "Imbiribeira",
-    lat: -8.0960,
-    lon: -34.9150,
-    tempDelta: +0.8,
-    feelsDelta: +1.5,
-    humidityDelta: +1,
-  },
-  "ibura": {
-    id: "ibura",
-    name: "Ibura",
-    lat: -8.1180,
-    lon: -34.9450,
-    tempDelta: +1.0,
-    feelsDelta: +1.8,
-    humidityDelta: -1,
-  },
-  "boa-viagem": {
-    id: "boa-viagem",
-    name: "Boa Viagem",
-    lat: -8.1250,
-    lon: -34.9025,
-    tempDelta: -0.2,
-    feelsDelta: +0.4,
-    humidityDelta: +5,
-  },
-  "casa-forte": {
-    id: "casa-forte",
-    name: "Casa Forte",
-    lat: -8.0280,
-    lon: -34.9220,
-    tempDelta: -1.6,
-    feelsDelta: -2.8,
-    humidityDelta: +4,
-  },
-  "dois-irmaos": {
-    id: "dois-irmaos",
-    name: "Dois Irmãos",
-    lat: -8.0160,
-    lon: -34.9430,
-    tempDelta: -3.2,
-    feelsDelta: -5.4,
-    humidityDelta: +8,
-  },
-};
+/**
+ * AUDITORIA 2026-12: os ajustes por bairro foram extraídos para
+ * config/ajuste_ilha_calor.json. Os valores são ILUSTRATIVOS: não há no repositório a
+ * regra nem os pesos que os geraram (ver METODOLOGIA.md).
+ */
+export const RECIFE_ZONE_COORDINATES: Record<string, ZoneCoordinates> = Object.fromEntries(
+  Object.entries(ajusteIlhaCalor.bairros).map(([id, b]) => [
+    id,
+    {
+      id,
+      name: b.nome,
+      lat: b.lat,
+      lon: b.lon,
+      tempDelta: b.ajuste_temp_c,
+      feelsDelta: b.ajuste_sensacao_c,
+      humidityDelta: b.ajuste_umidade_pp,
+    },
+  ]),
+);
+
+export const AJUSTE_ILHA_CALOR_STATUS = ajusteIlhaCalor.status;
 
 const CACHE_KEY = "arboris_realtime_weather_snapshot_v2";
 const LEGACY_CACHE_KEY = "arboris_realtime_weather_snapshot_v1";

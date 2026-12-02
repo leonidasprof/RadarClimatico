@@ -594,7 +594,7 @@ export function RecifeSatelliteMap({
               />
               <div className="mt-1 flex justify-between font-mono text-[9px] text-muted-foreground">
                 <span>0.10 (Asfalto)</span>
-                <span>0.30 (OMS)</span>
+                <span>0.30</span>
                 <span>0.80 (Refúgio)</span>
               </div>
               {additionalTreesPct > 0 && (

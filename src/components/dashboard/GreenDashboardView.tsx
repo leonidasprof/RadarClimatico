@@ -63,7 +63,7 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
             <span className="text-xs font-normal text-muted-foreground">/ meta 30%</span>
           </p>
           <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-            Déficit de 10,2% para atingir o padrão OMS
+            Déficit de {Math.max(0, 30 - Number(avgCanopy)).toFixed(1).replace(".", ",")} p.p. para a meta de 30% (regra 3-30-300, Konijnendijk 2023)
           </p>
         </div>
 
@@ -168,11 +168,11 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
                           background: canopyVar(z.canopy),
                         }}
                       />
-                      {/* Marcador da linha de corte de 30% da OMS */}
+                      {/* Marcador da meta de 30% de copa (regra 3-30-300) */}
                       <div
                         className="absolute top-0 bottom-0 w-0.5 bg-foreground/30"
                         style={{ left: "30%" }}
-                        title="Meta recomendada da OMS (30%)"
+                        title="Meta de 30% de copa (regra 3-30-300, Konijnendijk 2023)"
                       />
                     </div>
                   </div>

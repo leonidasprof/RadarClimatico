@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { Activity, Flame, Hospital, Sigma, TrendingUp } from "lucide-react";
 import { weeklyHealthCorrelation, type WeeklyHealthData } from "@/lib/radar-data";
+import { DataStatusBadge } from "@/components/DataStatusBadge";
 
 const HEAT_THRESHOLD = 35;
 
@@ -140,10 +141,12 @@ export function HealthCorrelationChart({
           <h3 className="flex items-center gap-2 text-base font-bold text-foreground">
             <TrendingUp className="h-4 w-4 text-destructive" />
             Correlação Epidemiológica: Calor × Atendimentos de Saúde
+            <DataStatusBadge status="ilustrativo" title="Série de 7 dias escrita no código (radar-data.ts), sem ano e sem fonte. Não usar como dado." />
           </h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Temperatura máxima e sensação térmica diárias (linhas) contra atendimentos nas UPAs e
             internações (barras) na Região Metropolitana. Clique em um dia para ver o diagnóstico.
+            Série simulada: a integração com os registros da Secretaria de Saúde é etapa futura.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">

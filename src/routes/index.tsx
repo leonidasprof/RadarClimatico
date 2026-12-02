@@ -29,6 +29,7 @@ import { EnvironmentalAnalysisView } from "@/components/dashboard/EnvironmentalA
 import { HeatAlertView } from "@/components/dashboard/HeatAlertView";
 import {
   fetchRealtimeRecifeWeather,
+  RECIFE_ZONE_COORDINATES,
   type RealtimeWeatherSnapshot,
 } from "@/lib/geo-services/realtime-weather-service";
 import { MapLayerSwitcher } from "@/components/dashboard/MapLayerSwitcher";
@@ -38,6 +39,7 @@ import { ReportsModal } from "@/components/dashboard/ReportsModal";
 import { LoginPage } from "./login";
 import { toast } from "sonner";
 import { DataStatusBadge, type DataStatus } from "@/components/DataStatusBadge";
+import { fetchDailyHistory, type DailyHistoryResult } from "@/lib/geo-services/history-service";
 import { ESTATISTICAS, AMPLITUDE_LST, REGRESSAO_EXIBIDA, textoEfeitoPor10pp, fmtBR } from "@/lib/estatisticas";
 import { Button } from "@/components/ui/button";
 import { TourProvider, useTour } from "@/context/TourContext";
@@ -677,8 +679,9 @@ function Kpis({ weather }: { weather?: RealtimeWeatherSnapshot | null }) {
           </div>
         </div>
 
-        <div className="mt-2 pt-2 border-t border-border/50 font-mono text-[10px] text-muted-foreground">
-          <span>Cruzamento Censo IBGE 2022</span>
+        <div className="mt-2 pt-2 border-t border-border/50 font-mono text-[10px] text-muted-foreground flex items-center justify-between gap-2">
+          <span>Cálculo com Censo IBGE 2022 pendente</span>
+          <DataStatusBadge status="ilustrativo" title="318 mil, +12% e 62% estão fixos no código, sem cálculo nem arquivo de origem." />
         </div>
       </div>
     </section>
@@ -792,16 +795,29 @@ function TemperatureHistoryCard({
   zone: Zone;
   onOpenComparison?: () => void;
 }) {
-  // Gera dados dos últimos 7 dias para a zona selecionada
-  const historyData = [
-    { date: "18/06", temp: Number((zone.temp - 1.8).toFixed(1)), feels: Number((zone.feels - 2.2).toFixed(1)) },
-    { date: "19/06", temp: Number((zone.temp - 0.9).toFixed(1)), feels: Number((zone.feels - 1.1).toFixed(1)) },
-    { date: "20/06", temp: Number((zone.temp - 1.4).toFixed(1)), feels: Number((zone.feels - 1.6).toFixed(1)) },
-    { date: "21/06", temp: Number((zone.temp - 0.4).toFixed(1)), feels: Number((zone.feels - 0.5).toFixed(1)) },
-    { date: "22/06", temp: Number((zone.temp + 1.2).toFixed(1)), feels: Number((zone.feels + 1.8).toFixed(1)), isPeak: true },
-    { date: "23/06", temp: Number((zone.temp - 0.2).toFixed(1)), feels: Number((zone.feels - 0.3).toFixed(1)) },
-    { date: "24/06", temp: Number(zone.temp.toFixed(1)), feels: Number(zone.feels.toFixed(1)) },
-  ];
+  // AUDITORIA 2026-12: a série era fixa (18/06–24/06 = temperatura atual ± deslocamentos
+  // inventados). Agora vem do Open-Meteo: máximas diárias dos últimos 7 dias completos.
+  const [history, setHistory] = useState<DailyHistoryResult | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const c = RECIFE_ZONE_COORDINATES[zone.id] ?? { lat: -8.05, lon: -34.9 };
+    setHistory(null);
+    fetchDailyHistory(c.lat, c.lon).then((r) => {
+      if (alive) setHistory(r);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [zone.id]);
+
+  const series = history?.ok ? history.points : [];
+  const peakIdx = series.reduce((best, d, i, arr) => (d.temp > arr[best]!.temp ? i : best), 0);
+  const historyData = series.map((d, i) => ({
+    date: d.label,
+    temp: d.temp,
+    feels: d.feels,
+    isPeak: i === peakIdx,
+  }));
 
   const temps = historyData.map((d) => d.temp);
   const minVal = 24;
@@ -824,9 +840,13 @@ function TemperatureHistoryCard({
     })
     .join(" ");
 
-  const avgTemp = Number((temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1));
-  const maxTemp = Math.max(...temps);
-  const peakItem = historyData.find((d) => d.isPeak) || historyData[4];
+  const hasData = historyData.length >= 2;
+  const avgTemp = hasData ? Number((temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1)) : Number.NaN;
+  const maxTemp = hasData ? Math.max(...temps) : Number.NaN;
+  const minTemp = hasData ? Math.min(...temps) : Number.NaN;
+  const variation = hasData ? temps[temps.length - 1]! - temps[0]! : Number.NaN;
+  const peakItem = hasData ? historyData[peakIdx] : undefined;
+  const fmtC = (n: number) => (Number.isFinite(n) ? `${n.toFixed(1).replace(".", ",")} °C` : "—");
 
   return (
     <section className="panel p-4 sm:p-5 flex flex-col justify-between h-full shadow-xs" data-tour="history-card">
@@ -839,7 +859,7 @@ function TemperatureHistoryCard({
                 Histórico de temperatura — {zone.name}
               </h3>
               <p className="text-[10px] text-muted-foreground mt-0.5">
-                Série temporal recente com curva de sensação térmica real
+                Máximas diárias dos últimos 7 dias · Open-Meteo (modelo, na coordenada do bairro, sem ajuste de ilha de calor)
               </p>
             </div>
             <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-mono">
@@ -914,11 +934,19 @@ function TemperatureHistoryCard({
               })}
             </svg>
 
+            {!hasData && (
+              <div className="absolute inset-0 flex items-center justify-center text-center text-[11px] text-muted-foreground px-6">
+                {history === null
+                  ? "Carregando série do Open-Meteo…"
+                  : `Série histórica indisponível no momento (Open-Meteo: ${history.ok ? "sem dados" : history.error}). Nenhum valor é exibido no lugar.`}
+              </div>
+            )}
+
             {/* Tooltip destacado no dia de pico */}
             {peakItem && (
               <div
                 className="absolute -top-1 rounded-md bg-card/95 border border-border px-2 py-0.5 text-[10px] font-mono shadow-md backdrop-blur-xs pointer-events-none transform -translate-x-1/2"
-                style={{ left: "68%" }}
+                style={{ left: `calc(1.5rem + (100% - 1.5rem) * ${peakIdx / Math.max(1, historyData.length - 1)})` }}
               >
                 <span className="font-bold text-amber-500">{peakItem.temp}°C</span>
                 <span className="text-muted-foreground ml-1">({peakItem.date})</span>
@@ -927,7 +955,7 @@ function TemperatureHistoryCard({
           </div>
 
           {/* Eixo X com as datas */}
-          <div className="grid grid-cols-7 gap-1 text-center pl-6 pt-2 font-mono text-[10px] text-muted-foreground">
+          <div className="grid grid-cols-7 gap-1 text-center pl-6 pt-2 min-h-[1.5rem] font-mono text-[10px] text-muted-foreground">
             {historyData.map((d, idx) => (
               <span key={idx} className={d.isPeak ? "font-bold text-amber-500" : ""}>
                 {d.date}
@@ -940,19 +968,21 @@ function TemperatureHistoryCard({
         <div className="my-3 grid grid-cols-4 gap-2 border-y border-border/60 py-3 text-center font-mono bg-muted/20 rounded-xl">
           <div>
             <p className="text-[10px] uppercase text-muted-foreground tracking-wider">Média</p>
-            <p className="text-xs sm:text-sm font-bold text-foreground mt-0.5">{avgTemp.toFixed(1).replace(".", ",")} °C</p>
+            <p className="text-xs sm:text-sm font-bold text-foreground mt-0.5">{fmtC(avgTemp)}</p>
           </div>
           <div>
             <p className="text-[10px] uppercase text-muted-foreground tracking-wider">Máxima</p>
-            <p className="text-xs sm:text-sm font-bold text-rose-500 mt-0.5">{maxTemp.toFixed(1).replace(".", ",")} °C</p>
+            <p className="text-xs sm:text-sm font-bold text-rose-500 mt-0.5">{fmtC(maxTemp)}</p>
           </div>
           <div>
             <p className="text-[10px] uppercase text-muted-foreground tracking-wider">Variação</p>
-            <p className="text-xs sm:text-sm font-bold text-foreground mt-0.5">↑ 2,3 °C</p>
+            <p className="text-xs sm:text-sm font-bold text-foreground mt-0.5" title="Máxima do último dia menos a do primeiro dia da série">
+              {Number.isFinite(variation) ? `${variation >= 0 ? "↑" : "↓"} ${fmtC(Math.abs(variation))}` : "—"}
+            </p>
           </div>
           <div>
-            <p className="text-[10px] uppercase text-muted-foreground tracking-wider">Tendência</p>
-            <p className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">Estável</p>
+            <p className="text-[10px] uppercase text-muted-foreground tracking-wider">Mínima</p>
+            <p className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{fmtC(minTemp)}</p>
           </div>
         </div>
 
@@ -2507,6 +2537,7 @@ function InsightsPanel() {
       title: "Pico de exposição: 13h00 às 16h30",
       desc: "Cruzamento de radiação e baixa umidade relativa (58%) gera risco crítico de desidratação e estresse cardiovascular em pedestres expostos.",
       metric: "318 mil pessoas expostas",
+      status: "ilustrativo" as DataStatus | undefined,
     },
     {
       id: "brisa-costeira",
@@ -2517,6 +2548,7 @@ function InsightsPanel() {
       title: "Amortecimento microclimático litorâneo",
       desc: "Correntes de brisa marítima atenuam a sensação térmica na orla de Boa Viagem em até 3,4 °C em comparação à ilha impermeabilizada central.",
       metric: "-3,4 °C na faixa costeira",
+      status: "ilustrativo" as DataStatus | undefined,
     },
   ];
 

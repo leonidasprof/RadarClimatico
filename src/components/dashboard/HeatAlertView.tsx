@@ -24,11 +24,10 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { toast } from "sonner";
-import { zones, weeklyHealthCorrelation, type Zone } from "@/lib/radar-data";
+import { zones, type Zone } from "@/lib/radar-data";
 import {
   HEAT_LEVELS,
   actionPriority,
-  calibrateWithHealthData,
   fetchHeatForecast,
   type HeatForecastSnapshot,
   type HeatLevel,
@@ -205,7 +204,8 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
   }));
   const maxY = Math.max(50, ...chartData.map((d) => d.hi + 2));
 
-  const calibration = useMemo(() => calibrateWithHealthData(weeklyHealthCorrelation), []);
+  // AUDITORIA 2026-12: removida a "calibração" sobre weeklyHealthCorrelation, série de 7 dias
+  // fixa no código, sem ano nem fonte. calibrateWithHealthData segue disponível para dados reais.
 
   const dayLabelText = dayLabels[dayIndex] ?? "";
   const bulletin = useMemo(() => {
@@ -602,15 +602,12 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
           <h3 className="font-semibold text-sm flex items-center gap-1.5">
             <HeartPulse className="h-4 w-4 text-red-500" /> Calor × saúde no Recife
           </h3>
-          {calibration && (
-            <p className="text-xs leading-relaxed">
-              Na série de atendimentos nas UPAs usada pelo projeto, cada{" "}
-              <b>+1 °C de sensação térmica</b> veio acompanhado de cerca de{" "}
-              <b>+{calibration.slope} atendimentos</b> por desidratação/insolação (correlação r ={" "}
-              {calibration.r}). É com esse tipo de dado local que os limites dos níveis serão
-              recalibrados para a população do Recife.
-            </p>
-          )}
+          <p className="text-xs leading-relaxed">
+            A calibração dos níveis com dados de saúde é uma <b>etapa futura</b>. Ela depende de
+            acesso aos registros de atendimentos por desidratação e insolação da Secretaria de
+            Saúde do Recife. Ainda não há série real de atendimentos no sistema, por isso nenhuma
+            relação entre calor e atendimentos é exibida aqui.
+          </p>
         </div>
         <div className="panel p-4 space-y-2">
           <h3 className="font-semibold text-sm flex items-center gap-1.5">

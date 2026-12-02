@@ -265,8 +265,13 @@ export function EnvironmentalAnalysisView({
             {insights.totalMudasRMR.toLocaleString("pt-BR")}
           </p>
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-            Para atingir o padrão OMS em 14 municípios
+            Soma das metas dos 14 municípios · critério de cálculo não documentado
           </p>
+          <DataStatusBadge
+            status="ilustrativo"
+            className="mt-1.5"
+            title="As mudas por município estão fixas no código (arboris-geodata.ts), sem fórmula nem fonte."
+          />
         </div>
       </div>
 
@@ -479,7 +484,10 @@ export function EnvironmentalAnalysisView({
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-border/60 pb-2 gap-2">
               <div>
                 <h4 className="text-xs font-bold text-foreground">Região Metropolitana do Recife (14 Cidades)</h4>
-                <p className="text-[10px] text-muted-foreground">Classificação por criticidade e prioridade de plantio</p>
+                <p className="text-[10px] text-muted-foreground">
+                  Classificação por criticidade e prioridade de plantio ·{" "}
+                  <DataStatusBadge status="ilustrativo" title="Prioridade e Mudas Alvo fixos no código, sem fórmula nem fonte." />
+                </p>
               </div>
 
               {/* Filtros rápidos da RMR */}

@@ -178,7 +178,7 @@ flowchart TD
    - *Funções:* `calculateLST()`, `calculatePlantingImpact()`, `generateArborisCsv()`
 4. **Dashboards / Componentes:**
    - `VegetationCoverView.tsx` (Controle deslizante de plantio de árvores, cálculo de queda de temperatura e sequestro de $\text{CO}_2$)
-   - `PriorityPanel.tsx` (Ranking de bairros prioritários com déficit em relação à meta da OMS de 30%)
+   - `PriorityPanel.tsx` (Ranking de bairros prioritários com déficit em relação à meta de 30% de copa (regra 3-30-300))
 5. **Usuário / Decisor:**
    - **Secretaria de Meio Ambiente e EMLURB:** Destinação de mudas de árvores nativas da Mata Atlântica para áreas de maior severidade térmica.
 

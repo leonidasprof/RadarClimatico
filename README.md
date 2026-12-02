@@ -66,7 +66,7 @@ Recife é uma das capitais mais vulneráveis do Brasil a eventos climáticos ext
   * Volume de mudas nativas necessárias para atingir a meta;
   * Área de sombreamento contínuo gerada ($m^2$);
   * Volume anual estimado de sequestro de $\text{CO}_2$ (ton/ano).
-* **Tabela de Déficit Arbóreo por Bairro:** Ranking comparativo de todos os microterritórios em relação à meta da OMS ($30\%$ de copa contínua), com botão de carregamento direto no simulador.
+* **Tabela de Déficit Arbóreo por Bairro:** Ranking comparativo de todos os microterritórios em relação à meta de $30\%$ de copa (regra 3-30-300, Konijnendijk 2023), com botão de carregamento direto no simulador.
 
 ### 3. 🏥 Vulnerabilidade Social & Impacto Sanitário
 * **KPIs de Saúde e Demografia:** População de baixa renda em risco crítico, histórico de atendimentos nas UPAs por desidratação/insolação e faixas etárias sensíveis (crianças $<5$ anos e idosos $>65$ anos).

@@ -1,0 +1,84 @@
+{
+  "_descricao": "Ajuste de ilha de calor por bairro aplicado sobre a previsão regional do Open-Meteo. Extraído de RECIFE_ZONE_COORDINATES (realtime-weather-service.ts) na auditoria de 2026-12-02.",
+  "status": "ilustrativo",
+  "regra_de_calculo": {
+    "formula": {
+      "painel_tempo_real (realtime-weather-service.ts)": "temp_bairro = temperature_2m do Open-Meteo no ponto único (-8.05, -34.90) + ajuste_temp_c; sensacao_bairro = apparent_temperature no mesmo ponto + ajuste_sensacao_c; umidade_bairro = relative_humidity_2m + ajuste_umidade_pp, limitada a 30–95%",
+      "alerta_de_calor (heat-alert-service.ts)": "temp_bairro = temperature_2m horária do Open-Meteo na coordenada lat/lon do bairro + ajuste_temp_c; umidade = relative_humidity_2m + ajuste_umidade_pp, limitada a 25–100%; índice de calor NOAA calculado sobre esses valores (ajuste_sensacao_c não é usado)"
+    },
+    "derivacao_dos_ajustes": "NÃO DOCUMENTADA. Os valores são constantes escritas à mão. O comentário original diz 'Fator biofísico microclimático (Landsat 8/9 ST_B10 + MapBiomas 11)', mas não há no repositório cálculo, arquivo de origem nem pesos para asfalto, cobertura vegetal ou distância do mar.",
+    "pesos": null,
+    "variaveis_previstas_sem_peso_definido": [
+      "fração impermeabilizada (asfalto/concreto)",
+      "cobertura vegetal",
+      "distância do mar"
+    ]
+  },
+  "observacao": "Quando a equipe definir a regra (por ex., regressão da anomalia de LST por bairro contra impermeabilização, verde e distância do mar), registrar aqui os pesos e o arquivo de origem e mudar status para 'calibrado'.",
+  "bairros": {
+    "santo-amaro": {
+      "nome": "Santo Amaro",
+      "lat": -8.046,
+      "lon": -34.887,
+      "ajuste_temp_c": 2.4,
+      "ajuste_sensacao_c": 4.2,
+      "ajuste_umidade_pp": -6.0
+    },
+    "boa-vista": {
+      "nome": "Boa Vista",
+      "lat": -8.057,
+      "lon": -34.894,
+      "ajuste_temp_c": 1.8,
+      "ajuste_sensacao_c": 3.2,
+      "ajuste_umidade_pp": -4.0
+    },
+    "afogados": {
+      "nome": "Afogados",
+      "lat": -8.077,
+      "lon": -34.908,
+      "ajuste_temp_c": 1.2,
+      "ajuste_sensacao_c": 2.1,
+      "ajuste_umidade_pp": -2.0
+    },
+    "imbiribeira": {
+      "nome": "Imbiribeira",
+      "lat": -8.096,
+      "lon": -34.915,
+      "ajuste_temp_c": 0.8,
+      "ajuste_sensacao_c": 1.5,
+      "ajuste_umidade_pp": 1.0
+    },
+    "ibura": {
+      "nome": "Ibura",
+      "lat": -8.118,
+      "lon": -34.945,
+      "ajuste_temp_c": 1.0,
+      "ajuste_sensacao_c": 1.8,
+      "ajuste_umidade_pp": -1.0
+    },
+    "boa-viagem": {
+      "nome": "Boa Viagem",
+      "lat": -8.125,
+      "lon": -34.9025,
+      "ajuste_temp_c": -0.2,
+      "ajuste_sensacao_c": 0.4,
+      "ajuste_umidade_pp": 5.0
+    },
+    "casa-forte": {
+      "nome": "Casa Forte",
+      "lat": -8.028,
+      "lon": -34.922,
+      "ajuste_temp_c": -1.6,
+      "ajuste_sensacao_c": -2.8,
+      "ajuste_umidade_pp": 4.0
+    },
+    "dois-irmaos": {
+      "nome": "Dois Irmãos",
+      "lat": -8.016,
+      "lon": -34.943,
+      "ajuste_temp_c": -3.2,
+      "ajuste_sensacao_c": -5.4,
+      "ajuste_umidade_pp": 8.0
+    }
+  }
+}

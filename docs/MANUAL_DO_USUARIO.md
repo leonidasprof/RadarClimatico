@@ -84,7 +84,7 @@ A barra lateral esquerda possui rolagem suave e discreta (linha cinza sutil) e o
 
 ### 4.3. Módulo `Dashboard Verde`
 - **Finalidade:** Painel de planejamento florestal urbano para a EMLURB e Secretaria de Meio Ambiente.
-- **Como usar:** Identifique o maior refúgio térmico, a zona de maior déficit arbóreo e simule intervenções de plantio para atingir a meta de 30% de cobertura vegetal recomendada pela OMS.
+- **Como usar:** Identifique o maior refúgio térmico, a zona de maior déficit arbóreo e simule intervenções de plantio para atingir a meta de 30% de copa (regra 3-30-300, Konijnendijk 2023).
 
 ### 4.4. Módulo `Tendências do Clima` (dados NASA POWER)
 - **Finalidade:** Monitora séries oficiais da NASA (*Langley Research Center*) para o Recife: Temperatura a 2m (`T2M`), Precipitação Corrigida (`PRECTOTCORR`), Velocidade do Vento a 10m (`WS10M`) e Pressão Atmosférica (`PS`).

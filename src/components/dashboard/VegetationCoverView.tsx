@@ -148,7 +148,7 @@ export function VegetationCoverView({
             <span style={{ color: "var(--canopy)" }}>{zoneA.canopy}%</span>
           </p>
           <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">
-            {zoneA.canopy >= 30 ? "✓ Meta OMS atingida" : `⚠️ Déficit de ${30 - zoneA.canopy}% (meta: 30%)`}
+            {zoneA.canopy >= 30 ? "✓ Meta de 30% (3-30-300) atingida" : `⚠️ Déficit de ${30 - zoneA.canopy}% (meta: 30%)`}
           </p>
         </div>
 
@@ -490,7 +490,7 @@ export function VegetationCoverView({
               Déficit Arbóreo por Bairro · Região Metropolitana do Recife
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Matriz comparativa de cobertura vegetal, gap em relação à meta da OMS (30%) e estimativa de mudas necessárias.
+              Matriz comparativa de cobertura vegetal, gap em relação à meta de 30% de copa (regra 3-30-300, Konijnendijk 2023) e estimativa de mudas necessárias.
             </p>
           </div>
 
@@ -566,7 +566,7 @@ export function VegetationCoverView({
                     </td>
 
                     {/* Meta */}
-                    <td className="py-3 font-mono text-muted-foreground">30% (OMS)</td>
+                    <td className="py-3 font-mono text-muted-foreground">30% (3-30-300)</td>
 
                     {/* Déficit */}
                     <td className="py-3 font-mono">

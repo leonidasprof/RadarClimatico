@@ -32,6 +32,7 @@ import {
   BarChart2,
   Info,
 } from "lucide-react";
+import { DataStatusBadge } from "@/components/DataStatusBadge";
 
 interface ComparisonHistoryViewProps {
   initialZone: Zone;
@@ -168,6 +169,7 @@ export function ComparisonHistoryView({
               <ArrowLeftRight className="h-4 w-4" />
             </span>
             <h2 className="text-xl font-bold tracking-tight">Comparação e Tendências Históricas</h2>
+            <DataStatusBadge status="ilustrativo" title="Séries mensais, anuais e diárias geradas por fórmula a partir da temperatura atual (radar-data.ts), não medidas." />
           </div>
           <p className="text-xs text-muted-foreground mt-1">
             Análise cruzada de disparidades microclimáticas com drill-down interativo por ano, mês e período.
