@@ -42,3 +42,13 @@ describe("regra única de classificação (painel inicial e Alerta de Calor)", (
     }
   });
 });
+
+describe("ordem do Alerta de Calor", () => {
+  test("nível primeiro, depois índice de calor máximo; vulneráveis não contam", async () => {
+    const { compareHeatRows } = await import("./heat-alert-service");
+    const row = (hi: number) => ({ day: { level: levelFor(hi), maxHeatIndex: hi } });
+    const linhas = [row(33.1), row(38.2), row(35.9), row(37.4), row(31)];
+    const ordem = [...linhas].sort(compareHeatRows).map((r) => r.day.maxHeatIndex);
+    expect(ordem).toEqual([38.2, 37.4, 35.9, 33.1, 31]);
+  });
+});

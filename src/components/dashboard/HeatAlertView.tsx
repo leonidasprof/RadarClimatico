@@ -29,7 +29,7 @@ import { zones, type Zone } from "@/lib/radar-data";
 import {
   HEAT_LEVELS,
   HEAT_LEVELS_CONFIG,
-  actionPriority,
+  compareHeatRows,
   fetchHeatForecast,
   type HeatForecastSnapshot,
   type HeatLevel,
@@ -175,18 +175,11 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
       .map((zf) => {
         const zone = zones.find((z) => z.id === zf.zoneId)!;
         const day = zf.days[dayIndex] ?? zf.days[0]!;
-        return {
-          zone,
-          day,
-          priority: actionPriority(day.level, zone.vulnerableGroups, zone.vuln),
-        };
+        return { zone, day };
       })
-      .sort(
-        (a, b) =>
-          b.day.level.rank - a.day.level.rank ||
-          b.priority - a.priority ||
-          b.day.maxHeatIndex - a.day.maxHeatIndex,
-      );
+      // Ordem: nível do calor e, dentro do nível, índice de calor máximo do dia.
+      // Vulneráveis e IVS não entram: são valores ilustrativos, sem fonte (ver METODOLOGIA.md).
+      .sort(compareHeatRows);
   }, [snapshot, dayIndex]);
 
   const dayLabels = snapshot?.zones[0]?.days.map((d) => d.label) ?? ["Hoje", "Amanhã", "Depois"];
@@ -213,7 +206,7 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
   const bulletin = useMemo(() => {
     if (!dayRows.length) return "";
     const lines: string[] = [];
-    lines.push(`BOLETIM DE CALOR — RADAR CLIMÁTICO ARBORIS`);
+    lines.push(`BOLETIM DE CALOR · RADAR CLIMÁTICO ARBORIS`);
     lines.push(
       `Referência: ${dayLabelText} (${dayRows[0]!.day.date.split("-").reverse().join("/")})`,
     );
@@ -225,7 +218,7 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
       lines.push(`${lvl.label.toUpperCase()}:`);
       for (const r of rows) {
         lines.push(
-          `• ${r.zone.name} — índice de calor até ${r.day.maxHeatIndex.toFixed(0)} °C às ${r.day.peakHour}h` +
+          `• ${r.zone.name}: índice de calor até ${r.day.maxHeatIndex.toFixed(0)} °C às ${r.day.peakHour}h` +
             (r.day.hoursAtOrAboveAlert
               ? ` (${r.day.hoursAtOrAboveAlert}h em nível ≥ Alerta)`
               : "") +
@@ -284,7 +277,7 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               Avisa com antecedência onde o calor vai ficar perigoso, quem está em risco e o que
-              cada secretaria deve fazer — pronto para o COP disparar.
+              cada secretaria deve fazer, pronto para o COP disparar.
             </p>
           </div>
         </div>
@@ -397,9 +390,9 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
         {/* Ranking: onde agir primeiro */}
         <div className="panel p-4 lg:col-span-7 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-sm">Onde agir primeiro — {dayLabelText}</h3>
+            <h3 className="font-semibold text-sm">Onde agir primeiro · {dayLabelText}</h3>
             <span className="text-[10px] text-muted-foreground">
-              ordem: nível do calor, depois vulneráveis e vulnerabilidade social
+              ordem: nível do calor, depois índice de calor máximo do dia
             </span>
           </div>
           <div className="overflow-x-auto">
@@ -462,7 +455,7 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
         <div className="panel p-4 lg:col-span-5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-semibold text-sm">
-              Próximas 72h — {selectedForecast?.zoneName ?? "…"}
+              Próximas 72h · {selectedForecast?.zoneName ?? "…"}
             </h3>
             {onSelectZone && (
               <button
@@ -539,7 +532,7 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
         <div className="panel p-4 lg:col-span-7 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-sm flex items-center gap-1.5">
-              <ClipboardCheck className="h-4 w-4" /> Protocolo de ação — nível {cityLevel.label}
+              <ClipboardCheck className="h-4 w-4" /> Protocolo de ação · nível {cityLevel.label}
             </h3>
             <span className="text-[10px] text-muted-foreground">
               {Object.values(done).filter(Boolean).length} ações concluídas
@@ -640,7 +633,8 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
             <li>Índice de Calor NOAA (Steadman/Rothfusz com ajustes): combina temperatura e umidade.</li>
             <li>Faixas de nível: proposta inicial, a calibrar com dados locais.</li>
             <li>
-              Nível do dia = pior hora do dia; ordem: nível do calor, depois vulneráveis e vulnerabilidade social.
+              Nível do dia = pior hora do dia. Ordem dos bairros: nível do calor, depois índice
+              de calor máximo do dia.
             </li>
           </ol>
           <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">

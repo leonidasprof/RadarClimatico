@@ -10,8 +10,8 @@
  *     temperatura + umidade — essencial em uma cidade úmida como o Recife.
  *  4. Classifica cada hora em 5 níveis (Normal → Emergência) segundo
  *     config/niveis_alerta.json (proposta inicial, a calibrar com dados locais).
- *  5. Resume por dia: nível máximo, hora de pico, horas em nível ≥ Alerta e
- *     prioridade de ação (nível × pessoas vulneráveis expostas).
+ *  5. Resume por dia: nível máximo, hora de pico e horas em nível ≥ Alerta.
+ *     Ordem dos bairros: nível e, dentro do nível, índice de calor máximo (compareHeatRows).
  */
 import { RECIFE_ZONE_COORDINATES } from "./realtime-weather-service";
 import type { Zone } from "@/lib/radar-data";
@@ -217,10 +217,16 @@ export async function fetchHeatForecast(
   }
 }
 
-/** Prioridade de ação: quanto mais alto o nível e mais pessoas vulneráveis, mais urgente. */
-export function actionPriority(level: HeatLevel, vulnerableGroups: number, vuln: number): number {
-  const weight = [0, 1, 3, 6, 10][level.rank] ?? 0;
-  return Math.round(weight * (vulnerableGroups / 1000) * (0.5 + vuln / 100));
+/**
+ * Ordem do ranking "Onde agir primeiro", do boletim e do SMS: nível do calor (maior primeiro)
+ * e, dentro do mesmo nível, índice de calor máximo do dia (maior primeiro).
+ * AUDITORIA 2026-12: pessoas vulneráveis e IVS saíram da ordem (valores sem fonte).
+ */
+export function compareHeatRows(
+  a: { day: Pick<DaySummary, "level" | "maxHeatIndex"> },
+  b: { day: Pick<DaySummary, "level" | "maxHeatIndex"> },
+): number {
+  return b.day.level.rank - a.day.level.rank || b.day.maxHeatIndex - a.day.maxHeatIndex;
 }
 
 /**
