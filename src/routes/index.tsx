@@ -40,7 +40,15 @@ import { LoginPage } from "./login";
 import { toast } from "sonner";
 import { DataStatusBadge, type DataStatus } from "@/components/DataStatusBadge";
 import { fetchDailyHistory, type DailyHistoryResult } from "@/lib/geo-services/history-service";
-import { ESTATISTICAS, AMPLITUDE_LST, REGRESSAO_EXIBIDA, textoEfeitoPor10pp, fmtBR } from "@/lib/estatisticas";
+import {
+  ANOS,
+  AMPLITUDE_LST_RECIFE,
+  CELULAS_RECIFE,
+  DADOS_DISPONIVEIS,
+  N_BAIRROS_REAIS,
+  efeitoPor10pp,
+  fmtBR,
+} from "@/lib/estatisticas";
 import { Button } from "@/components/ui/button";
 import { TourProvider, useTour } from "@/context/TourContext";
 import { ClimaTourOverlay } from "@/components/tour/ClimaTourOverlay";
@@ -460,7 +468,7 @@ function Dashboard() {
             </Button>
 
             <p className="text-muted-foreground/80">
-              Radar Climático · Plataforma Arboris Integrada · Fontes: Open-Meteo (previsão em tempo real), Landsat 8/9 e MapBiomas (ano-base 2021, via Google Earth Engine) e NASA POWER
+              Radar Climático · Plataforma Arboris Integrada · Fontes: Open-Meteo (previsão em tempo real), Landsat 8/9 e MapBiomas Coleção 11 (2021, via Google Earth Engine) e NASA POWER
             </p>
           </div>
         </footer>
@@ -2476,7 +2484,10 @@ function RatingPanel({
     <section className="panel p-4 flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Índice Térmico por bairro</h2>
+          <h2 className="text-sm font-semibold flex items-center gap-1.5">
+            Índice Térmico por bairro
+            <DataStatusBadge status="estimativa" title="Temperatura por bairro = previsão Open-Meteo + ajuste fixo por bairro (config/ajuste_ilha_calor.json). Estimativa: o notebook não tem dado real por bairro (0 de 8). Ver METODOLOGIA.md." />
+          </h2>
           <span className="font-mono text-[10px] text-muted-foreground">Sensação máx.</span>
         </div>
         <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
@@ -2520,13 +2531,10 @@ function InsightsPanel() {
       icon: Trees,
       iconColor: "text-emerald-500 bg-emerald-500/15 border-emerald-500/30",
       badgeClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
-      title: `Disparidade de ${fmtBR(AMPLITUDE_LST.valor)} °C de temperatura de superfície entre células`,
-      desc:
-        AMPLITUDE_LST.origem === "amostra_ilustrativa"
-          ? `Na amostra de células Landsat ${ESTATISTICAS.anos.landsat}, a temperatura de superfície em ${ESTATISTICAS.amostra_ilustrativa.lst_min_celula} (${fmtBR(ESTATISTICAS.amostra_ilustrativa.lst_min_c)} °C) fica ${fmtBR(AMPLITUDE_LST.valor)} °C abaixo de ${ESTATISTICAS.amostra_ilustrativa.lst_max_celula} (${fmtBR(ESTATISTICAS.amostra_ilustrativa.lst_max_c)} °C).`
-          : `Diferença entre a célula mais quente e a mais fria da grade Landsat ${ESTATISTICAS.anos.landsat} de Recife (temperatura de superfície).`,
-      metric: `${textoEfeitoPor10pp()} a cada +10 p.p. de verde`,
-      status: (REGRESSAO_EXIBIDA.origem === "amostra_ilustrativa" ? "amostra" : undefined) as DataStatus | undefined,
+      title: `Disparidade de ${fmtBR(AMPLITUDE_LST_RECIFE)} °C de temperatura de superfície entre células`,
+      desc: `Diferença entre a célula mais quente e a mais fria da grade Landsat ${ANOS.landsat} de Recife (${CELULAS_RECIFE.length || "—"} células de ~1,1 km, notebook ProjetoArborisAV1i). Temperatura de superfície, não do ar.`,
+      metric: `${efeitoPor10pp()} a cada +10 p.p. de verde`,
+      status: (DADOS_DISPONIVEIS ? undefined : "pendente") as DataStatus | undefined,
     },
     {
       id: "janela-critica",

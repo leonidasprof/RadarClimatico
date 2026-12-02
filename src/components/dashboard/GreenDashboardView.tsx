@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { zones, priorities, canopyVar, heatVar, type Zone } from "@/lib/radar-data";
+import { zones, priorities, canopyVar, heatVar, ALL_ZONE_CANOPY_ESTIMATED, type Zone } from "@/lib/radar-data";
+import { DataStatusBadge } from "@/components/DataStatusBadge";
 import { Trees, Leaf, TrendingUp, AlertCircle, Sparkles, MapPin, ArrowUpDown } from "lucide-react";
 
 interface GreenDashboardViewProps {
@@ -55,7 +56,10 @@ export function GreenDashboardView({ onSelectZone }: GreenDashboardViewProps) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="panel p-4">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Cobertura média urbana</span>
+            <span className="text-xs font-medium flex items-center gap-1.5">
+              Cobertura média urbana
+              {ALL_ZONE_CANOPY_ESTIMATED && <DataStatusBadge status="estimativa" title="Cobertura por bairro sem dado real do notebook (bairros com dado real: 0 de 8). Valor estimado, sem fonte. Ver METODOLOGIA.md." />}
+            </span>
             <Leaf className="h-4 w-4 text-canopy" />
           </div>
           <p className="mt-2 flex items-baseline gap-1 font-display text-3xl font-semibold text-canopy">

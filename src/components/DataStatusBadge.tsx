@@ -2,7 +2,7 @@
  * Selo de status de dado (auditoria 2026-12). Indica na interface quando um número
  * não tem base de cálculo verificada no repositório.
  */
-export type DataStatus = "ilustrativo" | "pendente" | "proposta" | "implantacao" | "amostra";
+export type DataStatus = "ilustrativo" | "pendente" | "proposta" | "implantacao" | "amostra" | "estimativa";
 
 const LABELS: Record<DataStatus, string> = {
   ilustrativo: "dado ilustrativo",
@@ -10,6 +10,7 @@ const LABELS: Record<DataStatus, string> = {
   proposta: "proposta inicial",
   implantacao: "sensores em implantação",
   amostra: "amostra ilustrativa",
+  estimativa: "estimativa",
 };
 
 export function DataStatusBadge({

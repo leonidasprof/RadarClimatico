@@ -6,7 +6,9 @@ import {
   calculateCoolingImpact,
   ratingDefinitions,
   type Zone,
+  ALL_ZONE_CANOPY_ESTIMATED,
 } from "@/lib/radar-data";
+import { DataStatusBadge } from "@/components/DataStatusBadge";
 import { RecifeSatelliteMap } from "./RecifeSatelliteMap";
 import { MapLayerSwitcher } from "./MapLayerSwitcher";
 import {
@@ -487,7 +489,8 @@ export function VegetationCoverView({
           <div>
             <h3 className="text-base font-bold text-foreground flex items-center gap-2">
               <Trees className="h-4 w-4 text-canopy" />
-              Déficit Arbóreo por Bairro · Região Metropolitana do Recife
+              Déficit Arbóreo por Bairro · Região Metropolitana do Recife{" "}
+              {ALL_ZONE_CANOPY_ESTIMATED && <DataStatusBadge status="estimativa" title="Cobertura por bairro sem dado real do notebook (bairros com dado real: 0 de 8). Valor estimado, sem fonte. Ver METODOLOGIA.md." />}
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
               Matriz comparativa de cobertura vegetal, gap em relação à meta de 30% de copa (regra 3-30-300, Konijnendijk 2023) e estimativa de mudas necessárias.

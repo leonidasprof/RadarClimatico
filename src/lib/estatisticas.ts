@@ -1,100 +1,111 @@
 /**
  * Fonte única das estatísticas Vegetação × Temperatura de Superfície (LST).
  *
- * Tudo aqui vem de data/estatisticas.json, gerado por
- * scripts/estatisticas_vegetacao_lst.py. Nenhum número estatístico deve ser
- * escrito à mão nos componentes — leia sempre deste módulo.
+ * Fonte oficial: src/data/arboris-colab.json, gerado pela célula de exportação do
+ * notebook ProjetoArborisAV1i.ipynb (ver ATUALIZAR_DADOS.md). Complemento opcional:
+ * data/estatisticas.json (Spearman e I de Moran), gerado por
+ * scripts/estatisticas_vegetacao_lst.py a partir do mesmo arquivo.
+ *
+ * Nenhum número estatístico deve ser escrito à mão nos componentes.
+ * Enquanto o arquivo do notebook for o provisório (disponivel = false), os valores
+ * aparecem como "—" com o selo "pendente de validação".
  */
-import estatisticasJson from "../../data/estatisticas.json";
-import amostraJson from "../../data/grade_recife_amostra.json";
+import colabJson from "../data/arboris-colab.json";
+import complementoJson from "../../data/estatisticas.json";
 
-export type StatusDado = "recalculado" | "pendente_de_validacao" | "ilustrativo" | "dado_ausente";
-
-export type Regressao = {
-  inclinacao_c_por_pp: number;
-  intercepto_c: number;
-  efeito_c_por_10pp: number;
+export type RegressaoColab = {
+  slope: number;
+  intercept: number;
+  r: number;
+  r2: number;
+  p: number;
+  n: number;
+  icInf: number;
+  icSup: number;
+  xMin: number;
+  xMax: number;
 };
 
-export type Correlacao = {
-  id: string;
-  indicador: string;
-  status: StatusDado;
+export type CelulaColab = {
+  lon: number | null;
+  lat: number | null;
+  nativa: number;
+  verdeAmpla: number;
+  temp: number;
+};
+
+export type AreaColab = {
+  nome: string;
+  pctNativa: number | null;
+  pctVerdeAmpla: number | null;
+  referenciaPct: number | null;
+  celulas: CelulaColab[];
+  regressao: { verdeAmpla: RegressaoColab | null; nativa: RegressaoColab | null };
+};
+
+export type BairroColab = { temp: number; verdeAmpla: number; nativa: number; nCelulas: number; areaKm2: number };
+
+export type ArboriscColab = {
+  disponivel: boolean;
+  geradoEm: string | null;
+  fonte: string;
+  anoMapbiomas: number;
+  anoLandsat: number;
+  recife: AreaColab | null;
+  rmr: AreaColab | null;
+  bairros: Record<string, BairroColab>;
+  clima: { mes: string; t2m: number }[] | null;
+};
+
+export const COLAB = colabJson as unknown as ArboriscColab;
+export const DADOS_DISPONIVEIS = COLAB.disponivel === true && COLAB.recife != null;
+export const ANOS = { mapbiomas: COLAB.anoMapbiomas, landsat: COLAB.anoLandsat };
+
+export const RECIFE = COLAB.recife;
+export const RMR = COLAB.rmr;
+export const REG_VERDE_RECIFE = RECIFE?.regressao.verdeAmpla ?? null;
+export const CELULAS_RECIFE: CelulaColab[] = RECIFE?.celulas ?? [];
+
+/** Amplitude (máx − mín) da temperatura de superfície entre as células de Recife. */
+export const AMPLITUDE_LST_RECIFE: number | null = (() => {
+  if (CELULAS_RECIFE.length < 2) return null;
+  const t = CELULAS_RECIFE.map((c) => c.temp);
+  return Math.max(...t) - Math.min(...t);
+})();
+
+/** Bairros do app com média real vinda do notebook (export por bairro). */
+export const BAIRROS_REAIS = COLAB.bairros ?? {};
+export const N_BAIRROS_REAIS = Object.keys(BAIRROS_REAIS).length;
+
+// --- Complemento (Spearman / Moran), válido só se gerado a partir do mesmo export ---
+type ComplementoIndicador = {
   n: number;
-  pearson_r?: number;
-  r2?: number;
-  p_valor?: number;
-  ic95_inf?: number;
-  ic95_sup?: number;
   spearman_rho?: number;
-  regressao?: Regressao | null;
-  moran_residuos?: { I: number; p_permutacao: number } | null;
-  motivo?: string;
+  spearman_p?: number;
+  moran_residuos?: { calculado: boolean; I?: number; p_permutacao?: number };
+  conferencia_notebook?: { confere: boolean };
 };
-
-export type AmostraIlustrativa = {
-  status: "ilustrativo";
-  arquivo: string;
-  n: number;
-  aviso: string;
-  pearson_r: number;
-  regressao: Regressao;
-  lst_max_c: number;
-  lst_max_celula: string;
-  lst_min_c: number;
-  lst_min_celula: string;
-  amplitude_lst_c: number;
+type Complemento = {
+  status: string;
+  fonte_gerado_em: string | null;
+  areas: Record<string, Record<string, ComplementoIndicador>>;
 };
+const COMPLEMENTO = complementoJson as unknown as Complemento;
+export const COMPLEMENTO_VALIDO =
+  DADOS_DISPONIVEIS && COMPLEMENTO.status === "calculado" && COMPLEMENTO.fonte_gerado_em === COLAB.geradoEm;
 
-export type Estatisticas = {
-  gerado_em: string;
-  status: "recalculado" | "pendente_de_validacao";
-  motivo_status?: string;
-  anos: { mapbiomas: number; landsat: number };
-  base_completa: { arquivo_esperado: string; disponivel: boolean; n_celulas_usadas?: number; amplitude_lst_c?: number };
-  correlacoes: Correlacao[];
-  amostra_ilustrativa: AmostraIlustrativa;
-};
-
-export const ESTATISTICAS = estatisticasJson as unknown as Estatisticas;
-
-export type CelulaAmostra = {
-  cell_id: string;
-  lat: number;
-  lon: number;
-  bairro_referencia: string;
-  cobertura_verde_ampla_pct: number;
-  vegetacao_nativa_pct: number;
-  temperatura_superficie_c: number;
-  fracao_valida: number;
-};
-
-export const AMOSTRA_CELULAS = (amostraJson as { celulas: CelulaAmostra[] }).celulas;
-
-export const CORRELACAO_VERDE = ESTATISTICAS.correlacoes.find((c) => c.id === "cobertura_verde_ampla")!;
-
-/**
- * Regressão usada nos textos de "efeito por +10%". Usa a da base completa quando
- * recalculada; caso contrário, a da amostra ilustrativa (e a interface avisa isso).
- */
-export const REGRESSAO_EXIBIDA: { regressao: Regressao; origem: "base_completa" | "amostra_ilustrativa"; n: number } =
-  CORRELACAO_VERDE.regressao
-    ? { regressao: CORRELACAO_VERDE.regressao, origem: "base_completa", n: CORRELACAO_VERDE.n }
-    : {
-        regressao: ESTATISTICAS.amostra_ilustrativa.regressao,
-        origem: "amostra_ilustrativa",
-        n: ESTATISTICAS.amostra_ilustrativa.n,
-      };
-
-/** Amplitude de LST (máx − mín) entre células, da base completa quando houver. */
-export const AMPLITUDE_LST =
-  ESTATISTICAS.status === "recalculado" && ESTATISTICAS.base_completa.amplitude_lst_c != null
-    ? { valor: ESTATISTICAS.base_completa.amplitude_lst_c, origem: "base_completa" as const }
-    : { valor: ESTATISTICAS.amostra_ilustrativa.amplitude_lst_c, origem: "amostra_ilustrativa" as const };
-
-export const fmtBR = (n: number, casas = 1) => n.toFixed(casas).replace(".", ",");
-
-/** Ex.: "-1,2 °C a cada +10 p.p. de cobertura verde" */
-export function textoEfeitoPor10pp(): string {
-  return `${fmtBR(REGRESSAO_EXIBIDA.regressao.efeito_c_por_10pp)} °C`;
+export function complemento(area: "recife" | "rmr", indicador: "verdeAmpla" | "nativa"): ComplementoIndicador | null {
+  return COMPLEMENTO_VALIDO ? (COMPLEMENTO.areas[area]?.[indicador] ?? null) : null;
 }
+
+// --- Formatação ---
+export const fmtBR = (n: number | null | undefined, casas = 1) =>
+  n == null || !Number.isFinite(n) ? "—" : n.toFixed(casas).replace(".", ",");
+
+/** Efeito da regressão em °C para +10 pontos percentuais de cobertura (ex.: "-0,8 °C"). */
+export function efeitoPor10pp(reg: RegressaoColab | null = REG_VERDE_RECIFE): string {
+  return reg ? `${fmtBR(reg.slope * 10)} °C` : "— °C";
+}
+
+export const AVISO_SEM_DADOS =
+  "Aguardando o arquivo exportado pelo notebook (src/data/arboris-colab.json). O arquivo atual é provisório e não contém dados.";

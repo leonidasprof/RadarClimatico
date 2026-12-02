@@ -10,7 +10,7 @@ import {
   type SpatialGridCell,
   type RmrMunicipality,
 } from "./arboris-geodata";
-import { ESTATISTICAS } from "@/lib/estatisticas";
+import { ANOS } from "@/lib/estatisticas";
 
 export interface LinearRegressionResult {
   slope: number;       // Coeficiente angular (m)
@@ -107,39 +107,32 @@ export function getMetropolitanHeatInsights() {
 }
 
 /**
- * Exporta EXATAMENTE as células usadas no gráfico de dispersão e na regressão exibida
- * (amostra ilustrativa de 18 células, data/grade_recife_amostra.json).
- * A coluna "status" deixa explícito que não é a base de 284 células.
+ * Exporta EXATAMENTE as células de Recife usadas no cálculo do notebook
+ * (src/data/arboris-colab.json → recife.celulas; mesmo n da regressão).
  */
 export function generateRecifeGridCsvBlob(): Blob {
   const headers = [
     "cell_id",
     "lat",
     "lon",
-    "bairro_referencia",
     "cobertura_verde_ampla_pct",
     "vegetacao_nativa_pct",
     "arborizacao_urbana_pct",
     "temperatura_superficie_c",
-    "lst_valida",
     "ano_mapbiomas",
     "ano_landsat",
-    "status",
   ];
 
   const rows = RECIFE_SPATIAL_GRID.map((c) => [
     c.cellId,
-    c.lat,
-    c.lon,
-    `"${c.bairroReferencia}"`,
+    c.lat ?? "",
+    c.lon ?? "",
     c.coberturaVerdeAmplaPct,
     c.vegetacaoNativaPct,
     "NaN", // Ausente no MapBiomas conforme metodologia oficial Arboris
     c.temperaturaSuperficieC,
-    c.fracaoValida,
-    ESTATISTICAS.anos.mapbiomas,
-    ESTATISTICAS.anos.landsat,
-    "amostra_ilustrativa",
+    ANOS.mapbiomas,
+    ANOS.landsat,
   ]);
 
   const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
@@ -147,8 +140,7 @@ export function generateRecifeGridCsvBlob(): Blob {
 }
 
 /**
- * Exporta a tabela das correlações de Pearson com IC95% (Fisher) e p-valor
- * Inclui a coluna "status" (pendente_de_validacao enquanto a base completa não existir).
+ * Exporta a tabela de correlações (notebook) com IC95% (Fisher), p-valor e inclinação.
  */
 export function generateCorrelationsCsvBlob(): Blob {
   const headers = [
@@ -159,24 +151,26 @@ export function generateCorrelationsCsvBlob(): Blob {
     "p_valor",
     "ic95_inf",
     "ic95_sup",
+    "inclinacao_c_por_pp",
     "spearman_rho",
     "ano_mapbiomas",
     "ano_landsat",
-    "status",
+    "disponivel",
   ];
-
+  const v = (n: number) => (isNaN(n) ? "NaN" : n);
   const rows = ARBORIS_STATISTICAL_CORRELATIONS.map((c) => [
     `"${c.indicador}"`,
     c.nCelulas,
-    isNaN(c.pearsonR) ? "NaN" : c.pearsonR,
-    isNaN(c.r2) ? "NaN" : c.r2,
-    isNaN(c.pValor) ? "NaN" : c.pValor,
-    isNaN(c.ic95Inf) ? "NaN" : c.ic95Inf,
-    isNaN(c.ic95Sup) ? "NaN" : c.ic95Sup,
-    isNaN(c.spearmanRho) ? "NaN" : c.spearmanRho,
-    ESTATISTICAS.anos.mapbiomas,
-    ESTATISTICAS.anos.landsat,
-    c.status,
+    v(c.pearsonR),
+    v(c.r2),
+    v(c.pValor),
+    v(c.ic95Inf),
+    v(c.ic95Sup),
+    v(c.inclinacao),
+    v(c.spearmanRho),
+    ANOS.mapbiomas,
+    ANOS.landsat,
+    c.disponivel,
   ]);
 
   const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
@@ -185,7 +179,7 @@ export function generateCorrelationsCsvBlob(): Blob {
 
 /**
  * Exporta dados consolidados dos 14 municípios da RMR
- * Arquivo: arboris_rmr_municipios_2021.csv
+ * Arquivo: arboris_rmr_municipios_2021.csv (valores municipais ilustrativos, sem fonte no repositório)
  */
 export function generateRmrMunicipiosCsvBlob(): Blob {
   const headers = [

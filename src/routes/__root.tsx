@@ -73,7 +73,7 @@ const ARBORIS_SCHEMA_JSON_LD = {
       },
       featureList: [
         "Monitoramento térmico em tempo real com previsão Open-Meteo (sensores IoT em implantação)",
-        "Mapeamento de ilhas de calor via satélite Landsat 8/9 e MapBiomas (ano-base 2021)",
+        "Mapeamento de ilhas de calor via satélite Landsat 8/9 e MapBiomas Coleção 11 (2021)",
         "Cruzamento de Vulnerabilidade Social (IVS) e cobertura vegetal (NDVI Sentinel-2)",
         "Simulador de infraestrutura verde e arborização urbana (EMLURB)",
         "Central de alertas antecipados de ondas de calor para a Defesa Civil (CODECIR)",

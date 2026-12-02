@@ -1,0 +1,12 @@
+{
+  "disponivel": false,
+  "_aviso": "ARQUIVO PROVISÓRIO. O arboris-colab.json real (gerado pela célula de exportação do notebook ProjetoArborisAV1i.ipynb) não está no repositório. Rode a célula de exportação no Colab e substitua este arquivo — ver ATUALIZAR_DADOS.md. Nenhum número foi digitado à mão aqui.",
+  "geradoEm": null,
+  "fonte": "MapBiomas Coleção 11 + Landsat 8/9 (Google Earth Engine)",
+  "anoMapbiomas": 2021,
+  "anoLandsat": 2021,
+  "recife": null,
+  "rmr": null,
+  "bairros": {},
+  "clima": null
+}

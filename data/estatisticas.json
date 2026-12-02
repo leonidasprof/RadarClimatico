@@ -1,92 +1,13 @@
 {
-  "_descricao": "Arquivo gerado por scripts/estatisticas_vegetacao_lst.py. Não editar à mão.",
-  "gerado_em": "2026-12-02T12:18:15+00:00",
+  "_descricao": "Gerado por scripts/estatisticas_vegetacao_lst.py a partir de src/data/arboris-colab.json. Não editar à mão.",
+  "gerado_em": "2026-12-02T12:34:57+00:00",
+  "fonte": "src/data/arboris-colab.json",
+  "fonte_gerado_em": null,
   "anos": {
     "mapbiomas": 2021,
     "landsat": 2021
   },
-  "base_completa": {
-    "arquivo_esperado": "data/grade_recife_1km.csv",
-    "disponivel": false
-  },
-  "status": "pendente_de_validacao",
-  "motivo_status": "A base completa de células (MapBiomas + Landsat) não está no repositório. Os valores abaixo são os que estavam fixos no código e NÃO foram recalculados.",
-  "correlacoes": [
-    {
-      "id": "cobertura_verde_ampla",
-      "indicador": "Cobertura verde ampla x Temperatura de superfície",
-      "n": 284,
-      "pearson_r": -0.638,
-      "r2": 0.407,
-      "p_valor": 1e-05,
-      "ic95_inf": -0.718,
-      "ic95_sup": -0.543,
-      "spearman_rho": -0.619,
-      "status": "pendente_de_validacao",
-      "regressao": null,
-      "moran_residuos": null
-    },
-    {
-      "id": "vegetacao_nativa",
-      "indicador": "Vegetação nativa x Temperatura de superfície",
-      "n": 284,
-      "pearson_r": -0.584,
-      "r2": 0.341,
-      "p_valor": 1e-05,
-      "ic95_inf": -0.672,
-      "ic95_sup": -0.481,
-      "spearman_rho": -0.562,
-      "status": "pendente_de_validacao",
-      "regressao": null,
-      "moran_residuos": null
-    },
-    {
-      "id": "arborizacao_urbana",
-      "indicador": "Arborização urbana x Temperatura de superfície",
-      "status": "dado_ausente",
-      "n": 0,
-      "motivo": "MapBiomas (30 m) não detecta copas isoladas de arborização viária. Requer inventário municipal."
-    }
-  ],
-  "valores_declarados_antes_da_auditoria": [
-    {
-      "id": "cobertura_verde_ampla",
-      "indicador": "Cobertura verde ampla x Temperatura de superfície",
-      "n": 284,
-      "pearson_r": -0.638,
-      "r2": 0.407,
-      "p_valor": 1e-05,
-      "ic95_inf": -0.718,
-      "ic95_sup": -0.543,
-      "spearman_rho": -0.619
-    },
-    {
-      "id": "vegetacao_nativa",
-      "indicador": "Vegetação nativa x Temperatura de superfície",
-      "n": 284,
-      "pearson_r": -0.584,
-      "r2": 0.341,
-      "p_valor": 1e-05,
-      "ic95_inf": -0.672,
-      "ic95_sup": -0.481,
-      "spearman_rho": -0.562
-    }
-  ],
-  "amostra_ilustrativa": {
-    "status": "ilustrativo",
-    "arquivo": "data/grade_recife_amostra.json",
-    "n": 18,
-    "aviso": "Amostra escrita à mão no código, origem não verificada. Não usar para inferência.",
-    "pearson_r": -0.9587,
-    "regressao": {
-      "inclinacao_c_por_pp": -0.1176,
-      "intercepto_c": 36.52,
-      "efeito_c_por_10pp": -1.18
-    },
-    "lst_max_c": 37.1,
-    "lst_max_celula": "Santo Amaro / Agamenon",
-    "lst_min_c": 27.8,
-    "lst_min_celula": "Dois Irmãos / Reserva",
-    "amplitude_lst_c": 9.3
-  }
+  "status": "aguardando_notebook",
+  "motivo_status": "src/data/arboris-colab.json é provisório (disponivel = false). Rode a célula de exportação do notebook no Colab, substitua o arquivo e execute este script de novo.",
+  "areas": {}
 }

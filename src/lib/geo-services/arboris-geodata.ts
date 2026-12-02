@@ -1,9 +1,19 @@
 /**
- * ARBORIS GEODATA — Base de Dados Reais Geoespaciais
- * Fonte: Projeto Arboris (MapBiomas Coleção 11 + Landsat 8/9 + GEE)
+ * ARBORIS GEODATA
+ * Estatísticas e grade: src/data/arboris-colab.json (notebook ProjetoArborisAV1i.ipynb,
+ * MapBiomas Coleção 11 + Landsat 8/9, ano 2021).
+ * AUDITORIA 2026-12: a tabela RMR_MUNICIPALITIES abaixo (LST, IVS, prioridade, mudas
+ * por município) NÃO vem do notebook e não tem fonte no repositório — ilustrativa.
  * Recorte: Recife/PE e Região Metropolitana do Recife (RMR - 14 municípios)
  */
-import { ESTATISTICAS, AMOSTRA_CELULAS, type StatusDado } from "@/lib/estatisticas";
+import {
+  ANOS,
+  RECIFE,
+  RMR,
+  CELULAS_RECIFE,
+  complemento,
+  type RegressaoColab,
+} from "@/lib/estatisticas";
 
 export interface RmrMunicipality {
   id: string;
@@ -269,38 +279,38 @@ export const RMR_MUNICIPALITIES: RmrMunicipality[] = [
 ];
 
 /**
- * Parâmetros de Referência Oficial do MapBiomas (Coleção 11) para Recife
+ * Parâmetros do notebook ProjetoArborisAV1i.ipynb (fonte oficial) e valores de área
+ * lidos de src/data/arboris-colab.json.
+ * AUDITORIA 2026-12: removidos os valores fixos 19,41% / 26,85% / +1,72 pp (não
+ * correspondem a nenhuma execução do notebook), "anoRecente: 2025" (sem uso) e a
+ * classe 7 das classes nativas (o notebook usa [3,4,5,6,10,11,12,13,49,50]).
  */
 export const MAPBIOMAS_REFERENCE = {
-  anoReferencia: 2021,
-  anoRecente: 2025,
-  recifeReferenciaPct: 25.13, // Referência oficial MapBiomas divulgada
-  recifeNativaCalculadaPct: 19.41,
-  recifeVerdeAmplaCalculadaPct: 26.85,
-  diferencaPp: 1.72,
+  colecao: 11,
+  anoReferencia: ANOS.mapbiomas,
+  recifeReferenciaPct: RECIFE?.referenciaPct ?? null, // REFERENCIA_RECIFE_PCT do notebook
+  recifeNativaCalculadaPct: RECIFE?.pctNativa ?? null,
+  recifeVerdeAmplaCalculadaPct: RECIFE?.pctVerdeAmpla ?? null,
+  diferencaPp:
+    RECIFE?.pctVerdeAmpla != null && RECIFE?.referenciaPct != null ? RECIFE.pctVerdeAmpla - RECIFE.referenciaPct : null,
   resolucaoEspacialMetros: 30,
-  classesNativas: [3, 4, 5, 6, 7, 10, 11, 12, 13, 49, 50],
-  classesVerdeAmplo: [3, 4, 5, 6, 7, 10, 11, 12, 13, 49, 50, 9, 15, 21],
-  classeUrbana: 24,
-  classeAgua: 33,
-  projetoGCP: "arboris-511518",
+  classesNativas: [3, 4, 5, 6, 10, 11, 12, 13, 49, 50],
+  classesVerdeAmplo: [3, 4, 5, 6, 10, 11, 12, 13, 49, 50, 9, 15, 21],
   satelites: ["LANDSAT/LC08/C02/T1_L2", "LANDSAT/LC09/C02/T1_L2"],
   bandaTermica: "ST_B10",
-  // Fórmula de Conversão Física do Landsat 8/9 ST_B10 para Celsius
   conversaoFormula: "LST (°C) = (ST_B10 * 0.00341802) + 149.0 - 273.15",
   notaMetodologica:
     "O MapBiomas em 30m de resolução não detecta individualmente árvores de calçadas, praças e quintais (arborização urbana). Essa variável é classificada como Dado Ausente e não é considerada como zero, evitando distorções estatísticas.",
 };
 
 /**
- * Correlações Vegetação × LST.
- * AUDITORIA 2026-12: os valores deixaram de ser escritos aqui. Agora vêm de
- * data/estatisticas.json (scripts/estatisticas_vegetacao_lst.py). Enquanto a base
- * completa de células não estiver no repositório, o status é "pendente_de_validacao".
+ * Correlações Vegetação × LST, lidas de src/data/arboris-colab.json (notebook).
+ * Spearman vem de data/estatisticas.json quando gerado a partir do mesmo export.
  */
 export interface CorrelationMetric {
   indicador: string;
-  status: StatusDado;
+  area: "recife" | "rmr" | null;
+  disponivel: boolean;
   nCelulas: number;
   pearsonR: number;
   r2: number;
@@ -308,45 +318,73 @@ export interface CorrelationMetric {
   ic95Inf: number;
   ic95Sup: number;
   spearmanRho: number;
+  inclinacao: number;
 }
 
-export const ARBORIS_STATISTICAL_CORRELATIONS: CorrelationMetric[] = ESTATISTICAS.correlacoes.map((c) => ({
-  indicador: c.indicador,
-  status: c.status,
-  nCelulas: c.n,
-  pearsonR: c.pearson_r ?? Number.NaN,
-  r2: c.r2 ?? Number.NaN,
-  pValor: c.p_valor ?? Number.NaN,
-  ic95Inf: c.ic95_inf ?? Number.NaN,
-  ic95Sup: c.ic95_sup ?? Number.NaN,
-  spearmanRho: c.spearman_rho ?? Number.NaN,
-}));
+function linha(
+  indicador: string,
+  area: "recife" | "rmr",
+  chave: "verdeAmpla" | "nativa",
+  reg: RegressaoColab | null | undefined,
+): CorrelationMetric {
+  const nan = Number.NaN;
+  return {
+    indicador,
+    area,
+    disponivel: !!reg,
+    nCelulas: reg?.n ?? 0,
+    pearsonR: reg?.r ?? nan,
+    r2: reg?.r2 ?? nan,
+    pValor: reg?.p ?? nan,
+    ic95Inf: reg?.icInf ?? nan,
+    ic95Sup: reg?.icSup ?? nan,
+    spearmanRho: complemento(area, chave)?.spearman_rho ?? nan,
+    inclinacao: reg?.slope ?? nan,
+  };
+}
+
+export const ARBORIS_STATISTICAL_CORRELATIONS: CorrelationMetric[] = [
+  linha("Recife · Cobertura verde ampla x LST", "recife", "verdeAmpla", RECIFE?.regressao.verdeAmpla),
+  linha("Recife · Vegetação nativa x LST", "recife", "nativa", RECIFE?.regressao.nativa),
+  linha("RMR · Cobertura verde ampla x LST", "rmr", "verdeAmpla", RMR?.regressao.verdeAmpla),
+  linha("RMR · Vegetação nativa x LST", "rmr", "nativa", RMR?.regressao.nativa),
+  {
+    indicador: "Arborização urbana x LST",
+    area: null,
+    disponivel: false,
+    nCelulas: 0,
+    pearsonR: Number.NaN,
+    r2: Number.NaN,
+    pValor: Number.NaN,
+    ic95Inf: Number.NaN,
+    ic95Sup: Number.NaN,
+    spearmanRho: Number.NaN,
+    inclinacao: Number.NaN,
+  },
+];
 
 /**
- * Amostra ILUSTRATIVA de 18 células de 1 km² (origem não verificada).
- * AUDITORIA 2026-12: os dados foram movidos para data/grade_recife_amostra.json.
- * Não é a base de 284 células citada na tabela de correlações.
+ * Grade de Recife (células de 0,01°) exportada pelo notebook — exatamente as células
+ * usadas na regressão de Recife (já filtradas por fração válida ≥ 0,5).
+ * AUDITORIA 2026-12: a antiga "amostra" de 18 células escritas à mão foi removida
+ * (não correspondia a nenhuma execução do notebook).
  */
 export interface SpatialGridCell {
   cellId: string;
-  lat: number;
-  lon: number;
-  bairroReferencia: string;
+  lat: number | null;
+  lon: number | null;
   coberturaVerdeAmplaPct: number;
   vegetacaoNativaPct: number;
   temperaturaSuperficieC: number;
-  fracaoValida: number;
 }
 
-export const RECIFE_SPATIAL_GRID: SpatialGridCell[] = AMOSTRA_CELULAS.map((c) => ({
-  cellId: c.cell_id,
+export const RECIFE_SPATIAL_GRID: SpatialGridCell[] = CELULAS_RECIFE.map((c, i) => ({
+  cellId: `R${String(i + 1).padStart(3, "0")}`,
   lat: c.lat,
   lon: c.lon,
-  bairroReferencia: c.bairro_referencia,
-  coberturaVerdeAmplaPct: c.cobertura_verde_ampla_pct,
-  vegetacaoNativaPct: c.vegetacao_nativa_pct,
-  temperaturaSuperficieC: c.temperatura_superficie_c,
-  fracaoValida: c.fracao_valida,
+  coberturaVerdeAmplaPct: c.verdeAmpla,
+  vegetacaoNativaPct: c.nativa,
+  temperaturaSuperficieC: c.temp,
 }));
 
 /**

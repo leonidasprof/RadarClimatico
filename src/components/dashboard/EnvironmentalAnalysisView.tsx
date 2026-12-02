@@ -34,11 +34,16 @@ import {
 import { toast } from "sonner";
 import { DataStatusBadge } from "@/components/DataStatusBadge";
 import {
-  ESTATISTICAS,
-  CORRELACAO_VERDE,
-  REGRESSAO_EXIBIDA,
-  AMPLITUDE_LST,
-  textoEfeitoPor10pp,
+  ANOS,
+  DADOS_DISPONIVEIS,
+  RECIFE,
+  RMR,
+  REG_VERDE_RECIFE,
+  AMPLITUDE_LST_RECIFE,
+  AVISO_SEM_DADOS,
+  COMPLEMENTO_VALIDO,
+  complemento,
+  efeitoPor10pp,
   fmtBR,
 } from "@/lib/estatisticas";
 
@@ -53,9 +58,11 @@ export function EnvironmentalAnalysisView({
 }: EnvironmentalAnalysisViewProps) {
   const [selectedSeason, setSelectedSeason] = useState<string>("Jan–Mar 2025");
   const [filterRmr, setFilterRmr] = useState<"todos" | "critico" | "alta" | "preservacao">("todos");
-  const [selectedCell, setSelectedCell] = useState<SpatialGridCell | null>(RECIFE_SPATIAL_GRID[0]!);
+  const [selectedCell, setSelectedCell] = useState<SpatialGridCell | null>(RECIFE_SPATIAL_GRID[0] ?? null);
 
-  const regression = calculateSpatialLinearRegression(RECIFE_SPATIAL_GRID);
+  // Regressão oficial do notebook (src/data/arboris-colab.json), não recalculada no navegador.
+  const reg = REG_VERDE_RECIFE;
+  const moranRecife = complemento("recife", "verdeAmpla")?.moran_residuos;
   const insights = getMetropolitanHeatInsights();
 
   // Filtro dos municípios da RMR
@@ -69,19 +76,23 @@ export function EnvironmentalAnalysisView({
   // Download dos CSVs oficiais
   const handleDownloadGridCsv = () => {
     const blob = generateRecifeGridCsvBlob();
-    downloadBlob(blob, `arboris_grade_amostra_${RECIFE_SPATIAL_GRID.length}celulas_${ESTATISTICAS.anos.landsat}.csv`);
-    toast.success(`Amostra ilustrativa de ${RECIFE_SPATIAL_GRID.length} células exportada em CSV (não é a base completa).`);
+    if (!RECIFE_SPATIAL_GRID.length) {
+      toast.error(AVISO_SEM_DADOS);
+      return;
+    }
+    downloadBlob(blob, `arboris_grade_recife_${ANOS.landsat}.csv`);
+    toast.success(`Grade de Recife exportada: ${RECIFE_SPATIAL_GRID.length} células (as mesmas do cálculo).`);
   };
 
   const handleDownloadCorrCsv = () => {
     const blob = generateCorrelationsCsvBlob();
-    downloadBlob(blob, `arboris_correlacoes_${ESTATISTICAS.anos.landsat}_${ESTATISTICAS.status}.csv`);
+    downloadBlob(blob, `arboris_correlacoes_${ANOS.landsat}.csv`);
     toast.success("Matriz de correlações de Pearson exportada em CSV.");
   };
 
   const handleDownloadRmrCsv = () => {
     const blob = generateRmrMunicipiosCsvBlob();
-    downloadBlob(blob, "arboris_rmr_municipios_2021.csv");
+    downloadBlob(blob, `arboris_rmr_municipios_${ANOS.mapbiomas}.csv`);
     toast.success("Tabela metropolitana da RMR exportada em CSV.");
   };
 
@@ -104,19 +115,20 @@ export function EnvironmentalAnalysisView({
   const innerW = plotW - padX * 2;
   const innerH = plotH - padY * 2;
 
-  // Eixo X: Cobertura Verde (0% a 90%)
+  // Eixo X: Cobertura Verde (0% a 100%)
   const minX = 0;
-  const maxX = 90;
-  // Eixo Y: LST (°C) (26°C a 38°C)
-  const minY = 26;
-  const maxY = 38;
+  const maxX = 100;
+  // Eixo Y: LST (°C), ajustado aos dados (26–38 °C só quando não há dados)
+  const lsts = RECIFE_SPATIAL_GRID.map((c) => c.temperaturaSuperficieC);
+  const minY = lsts.length ? Math.floor(Math.min(...lsts)) - 1 : 26;
+  const maxY = lsts.length ? Math.ceil(Math.max(...lsts)) + 1 : 38;
 
   const toSvgX = (x: number) => padX + ((x - minX) / (maxX - minX)) * innerW;
   const toSvgY = (y: number) => padY + innerH - ((y - minY) / (maxY - minY)) * innerH;
 
   // Linha de regressão calculada
-  const lineP1 = { x: toSvgX(0), y: toSvgY(regression.intercept) };
-  const lineP2 = { x: toSvgX(85), y: toSvgY(regression.slope * 85 + regression.intercept) };
+  const lineP1 = reg ? { x: toSvgX(reg.xMin), y: toSvgY(reg.slope * reg.xMin + reg.intercept) } : null;
+  const lineP2 = reg ? { x: toSvgX(reg.xMax), y: toSvgY(reg.slope * reg.xMax + reg.intercept) } : null;
 
   return (
     <div className="space-y-6">
@@ -133,7 +145,7 @@ export function EnvironmentalAnalysisView({
                   Vegetação × Calor
                 </h2>
                 <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono font-semibold text-emerald-400">
-                  MapBiomas {ESTATISTICAS.anos.mapbiomas} + Landsat 8/9 ({ESTATISTICAS.anos.landsat})
+                  MapBiomas Col. 11 ({ANOS.mapbiomas}) + Landsat 8/9 ({ANOS.landsat})
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -149,7 +161,7 @@ export function EnvironmentalAnalysisView({
             <button
               onClick={handleDownloadGridCsv}
               className="flex items-center gap-1.5 rounded-lg border border-border bg-card/80 px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
-              title={`Baixar CSV com as ${RECIFE_SPATIAL_GRID.length} células do gráfico (amostra ilustrativa)`}
+              title={`Baixar CSV com as ${RECIFE_SPATIAL_GRID.length} células da grade de Recife usadas no cálculo`}
             >
               <Download className="h-3.5 w-3.5 text-primary" />
               <span>Grade Recife (.CSV)</span>
@@ -196,11 +208,13 @@ export function EnvironmentalAnalysisView({
             </span>
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-foreground">
-            25,13% <span className="text-xs font-normal text-muted-foreground">de cobertura vegetal</span>
+            {fmtBR(MAPBIOMAS_REFERENCE.recifeReferenciaPct, 2)}% <span className="text-xs font-normal text-muted-foreground">de cobertura vegetal</span>
           </p>
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-            Calculado Arboris: {MAPBIOMAS_REFERENCE.recifeVerdeAmplaCalculadaPct}% (+{MAPBIOMAS_REFERENCE.diferencaPp} pp vs ref)
+            Calculado Arboris ({ANOS.mapbiomas}): verde ampla {fmtBR(MAPBIOMAS_REFERENCE.recifeVerdeAmplaCalculadaPct, 2)}% · nativa{" "}
+            {fmtBR(MAPBIOMAS_REFERENCE.recifeNativaCalculadaPct, 2)}%
           </p>
+          {!DADOS_DISPONIVEIS && <DataStatusBadge status="pendente" className="mt-1.5" title={AVISO_SEM_DADOS} />}
         </div>
 
         {/* Correlação de Pearson */}
@@ -211,22 +225,16 @@ export function EnvironmentalAnalysisView({
               Correlação de Pearson (r)
             </span>
             <span className="font-mono text-[10px] font-bold text-sky-400">
-              R² = {fmtBR((CORRELACAO_VERDE.r2 ?? Number.NaN) * 100)}%
+              R² = {reg ? `${fmtBR(reg.r2 * 100)}%` : "—"}
             </span>
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-sky-400">
-            r = {fmtBR(CORRELACAO_VERDE.pearson_r ?? Number.NaN, 3)}
+            r = {fmtBR(reg?.r, 3)}
           </p>
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-            n = {CORRELACAO_VERDE.n} · IC 95%: [{fmtBR(CORRELACAO_VERDE.ic95_inf ?? Number.NaN, 3)}; {fmtBR(CORRELACAO_VERDE.ic95_sup ?? Number.NaN, 3)}]
+            Recife {ANOS.landsat} · n = {reg?.n ?? "—"} · IC 95%: [{fmtBR(reg?.icInf, 3)}; {fmtBR(reg?.icSup, 3)}]
           </p>
-          {ESTATISTICAS.status !== "recalculado" && (
-            <DataStatusBadge
-              status="pendente"
-              className="mt-1.5"
-              title="Valores declarados no código; a base completa de células não está no repositório e eles não foram recalculados."
-            />
-          )}
+          {!DADOS_DISPONIVEIS && <DataStatusBadge status="pendente" className="mt-1.5" title={AVISO_SEM_DADOS} />}
         </div>
 
         {/* Mitigação Térmica Biofísica */}
@@ -238,19 +246,13 @@ export function EnvironmentalAnalysisView({
             </span>
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-primary">
-            {textoEfeitoPor10pp()}{" "}
+            {efeitoPor10pp()}{" "}
             <span className="text-xs font-normal text-muted-foreground">de temperatura de superfície a cada +10 p.p. de cobertura verde</span>
           </p>
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-            Amplitude de LST entre células (satélite): {fmtBR(AMPLITUDE_LST.valor)} °C
+            Inclinação {fmtBR(reg?.slope, 3)} °C/p.p. · amplitude de LST entre células: {fmtBR(AMPLITUDE_LST_RECIFE)} °C
           </p>
-          {REGRESSAO_EXIBIDA.origem === "amostra_ilustrativa" && (
-            <DataStatusBadge
-              status="amostra"
-              className="mt-1.5"
-              title={`Derivado da regressão da amostra de ${REGRESSAO_EXIBIDA.n} células (inclinação ${fmtBR(REGRESSAO_EXIBIDA.regressao.inclinacao_c_por_pp, 3)} °C por p.p.).`}
-            />
-          )}
+          {!DADOS_DISPONIVEIS && <DataStatusBadge status="pendente" className="mt-1.5" title={AVISO_SEM_DADOS} />}
         </div>
 
         {/* Demanda de Mudas na RMR */}
@@ -286,12 +288,13 @@ export function EnvironmentalAnalysisView({
                   Dispersão Espacial: Cobertura Verde Ampla × Temperatura de Superfície (LST)
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Cada ponto representa uma célula de 1 km² em Recife · amostra de {RECIFE_SPATIAL_GRID.length} células (n = {RECIFE_SPATIAL_GRID.length}), r da amostra = {fmtBR(regression.r, 3)}.{" "}
-                  <DataStatusBadge status="amostra" title="Amostra escrita à mão no código, origem não verificada. Não é a base de 284 células da tabela." />
+                  Cada ponto representa uma célula de 0,01° (~1,1 km) em Recife · n = {RECIFE_SPATIAL_GRID.length} células ·
+                  notebook ProjetoArborisAV1i ({ANOS.landsat}).{" "}
+                  {!DADOS_DISPONIVEIS && <DataStatusBadge status="pendente" title={AVISO_SEM_DADOS} />}
                 </p>
               </div>
               <span className="rounded bg-secondary px-2 py-0.5 font-mono text-[11px] text-muted-foreground shrink-0">
-                {regression.equation}
+                {reg ? `LST = ${fmtBR(reg.slope, 3)} × (% verde) + ${fmtBR(reg.intercept, 2)}` : "regressão indisponível"}
               </span>
             </div>
 
@@ -304,16 +307,23 @@ export function EnvironmentalAnalysisView({
                 <line x1={padX} y1={plotH - padY} x2={plotW - padX} y2={plotH - padY} stroke="currentColor" strokeOpacity="0.15" />
                 <line x1={padX} y1={padY} x2={padX} y2={plotH - padY} stroke="currentColor" strokeOpacity="0.15" />
 
-                {/* Linha de Regressão Linear Vermelha */}
-                <line
-                  x1={lineP1.x}
-                  y1={lineP1.y}
-                  x2={lineP2.x}
-                  y2={lineP2.y}
-                  stroke="#ef4444"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
+                {/* Linha de Regressão Linear Vermelha (do notebook, no intervalo observado de % verde) */}
+                {lineP1 && lineP2 && (
+                  <line
+                    x1={lineP1.x}
+                    y1={lineP1.y}
+                    x2={lineP2.x}
+                    y2={lineP2.y}
+                    stroke="#ef4444"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                )}
+                {!RECIFE_SPATIAL_GRID.length && (
+                  <text x={plotW / 2} y={plotH / 2} textAnchor="middle" fontSize="12" fill="currentColor" opacity="0.6">
+                    Sem dados: aguardando src/data/arboris-colab.json do notebook
+                  </text>
+                )}
 
                 {/* Pontos da Grade Espacial */}
                 {RECIFE_SPATIAL_GRID.map((cell) => {
@@ -344,8 +354,8 @@ export function EnvironmentalAnalysisView({
             {/* Legenda dos Eixos do Gráfico */}
             <div className="flex justify-between font-mono text-[10px] text-muted-foreground px-2">
               <span>0% Cobertura (solo exposto/asfalto)</span>
-              <span className="text-primary font-semibold">Linha de Regressão (amostra): {fmtBR(regression.slope, 3)} °C por +1 p.p. verde</span>
-              <span>90% Cobertura (Mata Atlântica/mangue)</span>
+              <span className="text-primary font-semibold">Linha de Regressão: {fmtBR(reg?.slope, 3)} °C por +1 p.p. verde</span>
+              <span>100% Cobertura</span>
             </div>
 
             {/* Detalhe da Célula Selecionada */}
@@ -353,10 +363,10 @@ export function EnvironmentalAnalysisView({
               <div className="rounded-lg border border-border/80 bg-background/70 p-3 flex items-center justify-between text-xs">
                 <div>
                   <span className="font-mono text-[10px] text-primary uppercase font-bold">
-                    Célula {selectedCell.cellId} · {selectedCell.bairroReferencia}
+                    Célula {selectedCell.cellId}
                   </span>
                   <p className="text-muted-foreground mt-0.5">
-                    Coords: {selectedCell.lat.toFixed(3)}, {selectedCell.lon.toFixed(3)} · Fração válida Landsat: {(selectedCell.fracaoValida * 100).toFixed(0)}%
+                    Centro: {fmtBR(selectedCell.lat, 3)}, {fmtBR(selectedCell.lon, 3)} · fração válida Landsat ≥ 50% (filtro do notebook)
                   </p>
                 </div>
                 <div className="flex items-center gap-3 font-mono text-right">
@@ -366,7 +376,7 @@ export function EnvironmentalAnalysisView({
                   </div>
                   <div>
                     <span className="text-[10px] text-muted-foreground block">Temperatura (LST)</span>
-                    <span className="font-bold text-orange-400">{selectedCell.temperaturaSuperficieC.toFixed(1)} °C</span>
+                    <span className="font-bold text-orange-400">{fmtBR(selectedCell.temperaturaSuperficieC)} °C</span>
                   </div>
                 </div>
               </div>
@@ -378,9 +388,16 @@ export function EnvironmentalAnalysisView({
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Tabela de Correlações Estatísticas (Projeto Arboris)
             </h4>
-            {ESTATISTICAS.status !== "recalculado" && (
+            <p className="text-[10px] text-muted-foreground leading-relaxed">
+              Fonte: notebook ProjetoArborisAV1i (src/data/arboris-colab.json
+              {DADOS_DISPONIVEIS ? "" : ", provisório"}). Recife: células de 0,01°; RMR: células de 0,02°.
+              {COMPLEMENTO_VALIDO && moranRecife?.calculado
+                ? ` I de Moran dos resíduos (Recife, verde ampla): ${fmtBR(moranRecife.I, 3)} (p = ${fmtBR(moranRecife.p_permutacao, 3)}).`
+                : " I de Moran dos resíduos: ainda não calculado (scripts/estatisticas_vegetacao_lst.py)."}
+            </p>
+            {!DADOS_DISPONIVEIS && (
               <p className="text-[10px] text-amber-700 dark:text-amber-400 leading-relaxed">
-                <DataStatusBadge status="pendente" /> {ESTATISTICAS.motivo_status}
+                <DataStatusBadge status="pendente" /> {AVISO_SEM_DADOS}
               </p>
             )}
 
@@ -403,19 +420,19 @@ export function EnvironmentalAnalysisView({
                         {c.indicador}
                       </td>
                       <td className="py-2.5 px-2 text-center text-muted-foreground">
-                        {c.nCelulas || "--"}
+                        {c.nCelulas || "—"}
                       </td>
                       <td className="py-2.5 px-2 text-center font-bold text-sky-400">
-                        {isNaN(c.pearsonR) ? "NaN*" : c.pearsonR.toFixed(3)}
+                        {isNaN(c.pearsonR) ? (c.area ? "—" : "NaN*") : fmtBR(c.pearsonR, 3)}
                       </td>
                       <td className="py-2.5 px-2 text-center font-semibold text-foreground">
-                        {isNaN(c.r2) ? "NaN*" : (c.r2 * 100).toFixed(1) + "%"}
+                        {isNaN(c.r2) ? (c.area ? "—" : "NaN*") : fmtBR(c.r2 * 100) + "%"}
                       </td>
                       <td className="py-2.5 px-3 text-center text-emerald-400">
-                        {isNaN(c.pValor) ? "NaN*" : c.pValor < 0.0001 ? "< 0,0001" : fmtBR(c.pValor, 4)}
+                        {isNaN(c.pValor) ? (c.area ? "—" : "NaN*") : c.pValor < 0.0001 ? "< 0,0001" : fmtBR(c.pValor, 4)}
                       </td>
                       <td className="py-2.5 px-3 text-center text-muted-foreground">
-                        {isNaN(c.ic95Inf) ? "Ausente" : `[${fmtBR(c.ic95Inf, 3)}; ${fmtBR(c.ic95Sup, 3)}]`}
+                        {isNaN(c.ic95Inf) ? (c.area ? "—" : "Ausente") : `[${fmtBR(c.ic95Inf, 3)}; ${fmtBR(c.ic95Sup, 3)}]`}
                       </td>
                     </tr>
                   ))}
@@ -486,7 +503,7 @@ export function EnvironmentalAnalysisView({
                 <h4 className="text-xs font-bold text-foreground">Região Metropolitana do Recife (14 Cidades)</h4>
                 <p className="text-[10px] text-muted-foreground">
                   Classificação por criticidade e prioridade de plantio ·{" "}
-                  <DataStatusBadge status="ilustrativo" title="Prioridade e Mudas Alvo fixos no código, sem fórmula nem fonte." />
+                  <DataStatusBadge status="ilustrativo" title="Verde amplo, LST máx., prioridade e mudas por município estão fixos no código (arboris-geodata.ts); não vêm do notebook e não têm fonte." />
                 </p>
               </div>
 

@@ -91,7 +91,7 @@ export const CLIMA_TOUR_STEPS: TourStep[] = [
     targetTourId: "sidebar-sources",
     title: "Sincronização Contínua Multi-Sensor",
     climaSpeech:
-      "Olha que transparência: aqui você confere a hora exata da última atualização e as APIs integradas que alimentam nossos algoritmos em tempo real — Open-Meteo para dados atmosféricos ao vivo, satélites orbitais Landsat 8/9, MapBiomas (ano-base 2021) e a agência espacial NASA POWER!",
+      "Olha que transparência: aqui você confere a hora exata da última atualização e as APIs integradas que alimentam nossos algoritmos em tempo real — Open-Meteo para dados atmosféricos ao vivo, satélites orbitais Landsat 8/9, MapBiomas Coleção 11 (2021) e a agência espacial NASA POWER!",
     climaMood: "explaining",
     positionPreference: "right",
   },
@@ -247,7 +247,7 @@ export const CLIMA_TOUR_STEPS: TourStep[] = [
     targetTourId: "sub-mapbiomas-view",
     title: "Ciência de Ponta: Vegetação × Calor",
     climaSpeech:
-      "Entramos no laboratório científico do Arboris! 🛰️ Aqui cruzamos o MapBiomas (ano-base 2021) com o sensor termal do Landsat, célula a célula. A correlação entre verde e temperatura de superfície aparece aqui com o selo de status: os números só valem para o artigo depois de validados com a base completa!",
+      "Entramos no laboratório científico do Arboris! 🛰️ Aqui cruzamos a Coleção 11 do MapBiomas (2021) com o sensor termal do Landsat, célula a célula. A correlação entre verde e temperatura de superfície aparece aqui com o selo de status: os números só valem para o artigo depois de validados com a base completa!",
     climaMood: "explaining",
     positionPreference: "bottom",
   },

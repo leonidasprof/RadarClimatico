@@ -1,3 +1,4 @@
+import { BAIRROS_REAIS } from "@/lib/estatisticas";
 export type Zone = {
   id: string;
   name: string;
@@ -210,6 +211,27 @@ export const zones: Zone[] = [
     upaReference: "UPA Ibura (UR-1 / Zumbi do Pacheco)",
   },
 ];
+
+/**
+ * AUDITORIA 2026-12 — Cobertura por bairro.
+ * Se o export do notebook trouxer a média do bairro (src/data/arboris-colab.json →
+ * bairros[id].verdeAmpla, média ponderada por área das células de 0,01°), ela substitui
+ * o valor escrito acima. Caso contrário o valor acima é uma ESTIMATIVA sem fonte (ver
+ * METODOLOGIA.md). Temperaturas por bairro do painel ao vivo são sempre estimativas
+ * (Open-Meteo + ajuste fixo de config/ajuste_ilha_calor.json); a temperatura do notebook
+ * é de superfície (LST) e por isso não substitui a temperatura do ar.
+ */
+export const ZONE_CANOPY_SOURCE: Record<string, "notebook" | "estimativa"> = {};
+for (const z of zones) {
+  const real = BAIRROS_REAIS[z.id];
+  if (real && Number.isFinite(real.verdeAmpla)) {
+    z.canopy = Number(real.verdeAmpla.toFixed(1));
+    ZONE_CANOPY_SOURCE[z.id] = "notebook";
+  } else {
+    ZONE_CANOPY_SOURCE[z.id] = "estimativa";
+  }
+}
+export const ALL_ZONE_CANOPY_ESTIMATED = Object.values(ZONE_CANOPY_SOURCE).every((v) => v === "estimativa");
 
 export type RatingDefinition = {
   rating: "A" | "B" | "C" | "D" | "E";
