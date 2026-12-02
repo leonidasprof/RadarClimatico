@@ -51,7 +51,7 @@ export function SidebarNav({
     { id: "verde", label: "Dashboard Verde", icon: Trees },
     { id: "clima-nasa", label: "Tendências do Clima", icon: CloudSun },
     { id: "analise-ambiental", label: "Vegetação × Calor", icon: Layers },
-    { id: "alertas", label: "Alertas", icon: Bell, badge: alertsCount > 0 ? alertsCount : 3 },
+    { id: "alertas", label: "Alertas", icon: Bell, ...(alertsCount > 0 ? { badge: alertsCount } : {}) },
     { id: "indice", label: "Índice Térmico", icon: Gauge },
     { id: "relatorios", label: "Relatórios", icon: FileText },
   ];
