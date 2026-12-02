@@ -114,9 +114,11 @@ da mesma execução, que a grade tem o mesmo n da regressão e que os valores fi
 
 ## Perguntas que só a equipe pode responder
 
-1. **IC 95% do modelo de erro espacial.** O texto pedido diz "−0,84 a −0,68", mas o arquivo dá
-   10 × (−0,07570 ± 1,96 × 0,004234) = **−0,840 a −0,674**, ou seja "−0,84 a −0,67". Com t de
-   Student (170 g.l.) também dá −0,67. O painel mostra −0,67. O notebook usa outro método de IC?
+1. Resolvida (02/12/2026): **IC 95% do modelo de erro espacial.** O notebook usa o IC assintótico
+   de Wald, coeficiente ± 1,96 × erro padrão, com o erro padrão de `err.std_err[1]` do `ML_Error`
+   (spreg). Para +10 p.p. de cobertura verde ampla em Recife (n = 172): −0,757 °C, EP 0,00423 por
+   p.p., IC 95% de −0,840 a −0,674. Texto: "−0,76 °C (IC 95%: −0,84 a −0,67)". O "−0,68" que
+   apareceu antes era arredondamento errado e foi descartado.
 2. De onde vieram r = −0,638, n = 284 e as 18 células? Foram de uma execução antiga do notebook
    (outro ano ou outra grade)?
 3. A máscara `QA_PIXEL` do notebook remove os bits **1, 2, 3 e 4**, e não só os bits 3 e 4. Qual

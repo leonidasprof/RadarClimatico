@@ -208,7 +208,9 @@ export function textoMitigacao(ind: "verdeAmpla" | "nativa" = "verdeAmpla", area
 /**
  * Texto do card de mitigação a partir do modelo de erro espacial (resultado definitivo):
  * "cerca de -0,8 °C de temperatura de superfície a cada +10 p.p. de cobertura verde ampla
- *  (modelo de erro espacial: -0,76 °C; IC 95%: -0,84 a -0,68)".
+ *  (modelo de erro espacial: -0,76 °C; IC 95%: -0,84 a -0,67)".
+ * IC de Wald, como no notebook: 10 × (coeficiente ± 1,96 × err.std_err[1] do ML_Error do spreg)
+ * = 10 × (-0,0757 ± 1,96 × 0,00423) = [-0,840; -0,674], n = 172. Calculado do arquivo, nunca fixo.
  */
 export function textoMitigacaoEspacial(): { valor: string; resto: string } | null {
   const m = MODELO_ESPACIAL_RECIFE_VERDE;

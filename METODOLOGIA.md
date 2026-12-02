@@ -132,10 +132,12 @@ espacial, a autocorrelação dos resíduos deixa de ser significativa (p ≥ 0,1
 modelo de erro espacial, conferida contra o JSON (mesmo n e mesma inclinação OLS):
 
 - efeito = 10 × inclinação SEM = **−0,76 °C** a cada +10 p.p. ("cerca de −0,8 °C");
-- IC 95% = 10 × (inclinação ± 1,96 × EP) = **−0,84 a −0,67 °C**.
+- IC 95% = 10 × (inclinação ± 1,96 × EP) = **−0,84 a −0,67 °C** (−0,840 a −0,674; n = 172).
 
-O limite superior calculado é −0,674. Arredondado, dá −0,67, e não −0,68. O painel mostra o valor
-calculado a partir do arquivo (ver AUDITORIA.md).
+O IC é o assintótico de Wald, o mesmo do notebook: coeficiente ± 1,96 × erro padrão, com o erro
+padrão de `err.std_err[1]` do `ML_Error` (spreg); EP = 0,00423 por p.p. O limite superior −0,674
+arredonda para −0,67; o "−0,68" de versões anteriores era arredondamento errado e foi descartado.
+O painel calcula o IC a partir do arquivo, sem valor fixo. No texto: "−0,76 °C (IC 95%: −0,84 a −0,67)".
 
 No modelo SAR, o coeficiente não é o efeito marginal: o efeito total depende de ρ (impactos
 diretos e indiretos). Por isso ele não é usado no painel.

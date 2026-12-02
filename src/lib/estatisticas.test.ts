@@ -49,6 +49,12 @@ describe("dados do notebook (src/data/arboris-colab.json)", () => {
         // IC = (-0,0757 ± 1,96 × 0,004234) × 10 = [-0,840; -0,674] → "-0,84 a -0,67"
         "(modelo de erro espacial: -0,76 °C; IC 95%: -0,84 a -0,67)",
     );
+    // referência do notebook (Wald, EP = err.std_err[1] do ML_Error): -0,757; [-0,840; -0,674]; n = 172
+    expect(m.n).toBe(172);
+    expect(m.efeito10pp).toBeCloseTo(-0.757, 3);
+    expect(m.ic10pp[0]).toBeCloseTo(-0.84, 3);
+    expect(m.ic10pp[1]).toBeCloseTo(-0.674, 3);
+    expect(t.resto).not.toContain("-0,68");
   });
 
   test("nota de autocorrelação usa o I de Moran do notebook", () => {
