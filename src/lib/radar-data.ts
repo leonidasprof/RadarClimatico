@@ -1,4 +1,5 @@
 import { BAIRROS_REAIS } from "@/lib/estatisticas";
+import unidadesSaude from "../../config/unidades_saude_referencia.json";
 import {
   alertLevelFromHeatLevel,
   classifyHeat,
@@ -33,6 +34,34 @@ export type Zone = {
   heatLevel?: HeatLevelId;
 };
 
+/**
+ * Unidades de saúde por bairro (config/unidades_saude_referencia.json). Só entram as unidades
+ * encontradas na base Rede de Atenção à Saúde do Recife (Dados Abertos), com nome oficial e
+ * bairro. Sem unidade confirmada, o texto é o aviso de confirmação com a Secretaria de Saúde.
+ */
+export type UnidadeSaude = { nome: string; bairro: string; cnes: string };
+export const TEXTO_SEM_UNIDADE = unidadesSaude.texto_sem_unidade_confirmada;
+export function unidadesConfirmadas(zoneId: string): UnidadeSaude[] {
+  const b = (unidadesSaude.bairros as Record<string, { confirmadas: string[] }>)[zoneId];
+  const cat = unidadesSaude.unidades as Record<
+    string,
+    { nome_oficial: string; bairro: string; cnes: string }
+  >;
+  return (b?.confirmadas ?? [])
+    .map((id) => cat[id])
+    .filter((u): u is { nome_oficial: string; bairro: string; cnes: string } => !!u)
+    .map((u) => ({ nome: u.nome_oficial, bairro: u.bairro, cnes: u.cnes }));
+}
+export function referenciaSaude(zoneId: string): string {
+  const us = unidadesConfirmadas(zoneId);
+  return us.length ? us.map((u) => `${u.nome} (${u.bairro})`).join(" / ") : TEXTO_SEM_UNIDADE;
+}
+/** Primeira unidade confirmada, para espaços curtos da interface. */
+export function referenciaSaudePrincipal(zoneId: string): string {
+  const u = unidadesConfirmadas(zoneId)[0];
+  return u ? `${u.nome} (${u.bairro})` : TEXTO_SEM_UNIDADE;
+}
+
 export const zones: Zone[] = [
   {
     id: "boa-viagem",
@@ -55,7 +84,7 @@ export const zones: Zone[] = [
     hospitalAdmissions: 9,
     vulnerableGroups: 18200,
     sanitationDeficitPct: 8,
-    upaReference: "UPA Imbiribeira / Policlínica Pina",
+    upaReference: referenciaSaude("boa-viagem"),
   },
   {
     id: "santo-amaro",
@@ -78,7 +107,7 @@ export const zones: Zone[] = [
     hospitalAdmissions: 28,
     vulnerableGroups: 7400,
     sanitationDeficitPct: 42,
-    upaReference: "UPA Olinda/Recife / Policlínica Waldemar de Oliveira",
+    upaReference: referenciaSaude("santo-amaro"),
   },
   {
     id: "boa-vista",
@@ -101,7 +130,7 @@ export const zones: Zone[] = [
     hospitalAdmissions: 19,
     vulnerableGroups: 4100,
     sanitationDeficitPct: 18,
-    upaReference: "Hospital da Restauração / UPA Torrões",
+    upaReference: referenciaSaude("boa-vista"),
   },
   {
     id: "afogados",
@@ -124,7 +153,7 @@ export const zones: Zone[] = [
     hospitalAdmissions: 17,
     vulnerableGroups: 8900,
     sanitationDeficitPct: 36,
-    upaReference: "Policlínica Agamenon Magalhães / UPA Torrões",
+    upaReference: referenciaSaude("afogados"),
   },
   {
     id: "imbiribeira",
@@ -147,7 +176,7 @@ export const zones: Zone[] = [
     hospitalAdmissions: 15,
     vulnerableGroups: 11200,
     sanitationDeficitPct: 29,
-    upaReference: "UPA Imbiribeira (Av. Mascarenhas de Morais)",
+    upaReference: referenciaSaude("imbiribeira"),
   },
   {
     id: "casa-forte",
@@ -170,7 +199,7 @@ export const zones: Zone[] = [
     hospitalAdmissions: 3,
     vulnerableGroups: 3800,
     sanitationDeficitPct: 4,
-    upaReference: "UPA Nova Descoberta",
+    upaReference: referenciaSaude("casa-forte"),
   },
   {
     id: "dois-irmaos",
@@ -193,7 +222,7 @@ export const zones: Zone[] = [
     hospitalAdmissions: 1,
     vulnerableGroups: 2900,
     sanitationDeficitPct: 9,
-    upaReference: "UPA Caxangá / Policlínica Lessa de Andrade",
+    upaReference: referenciaSaude("dois-irmaos"),
   },
   {
     id: "ibura",
@@ -216,7 +245,7 @@ export const zones: Zone[] = [
     hospitalAdmissions: 24,
     vulnerableGroups: 13900,
     sanitationDeficitPct: 48,
-    upaReference: "UPA Ibura (UR-1 / Zumbi do Pacheco)",
+    upaReference: referenciaSaude("ibura"),
   },
 ];
 

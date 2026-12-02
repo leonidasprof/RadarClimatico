@@ -1,0 +1,68 @@
+{
+  "_descricao": "Unidades de saúde citadas por bairro no Alerta de Calor e na Vulnerabilidade Social. Cada nome foi conferido na base Rede de Atenção à Saúde do Recife (Dados Abertos Recife). Só entram na interface as unidades encontradas na base, com o nome oficial e o bairro da base.",
+  "fonte": {
+    "base": "Rede de atenção à saúde do Recife",
+    "responsavel": "Secretaria de Saúde do Recife (disponibilização: Emprel)",
+    "dataset": "https://dados.recife.pe.gov.br/dataset/rede-de-atencao-a-saude-no-recife",
+    "arquivo": "https://dados.recife.pe.gov.br/dataset/0e15cca5-41a7-447e-b615-71b80fcb675b/resource/c960077b-640c-4cbc-9fac-01be82bf54d9/download/rede-de-atencao-a-saude-no-recife.csv",
+    "atualizacao_do_arquivo_no_portal": "2026-03-04",
+    "consultado_em": "2026-12-02",
+    "sha256_do_csv_consultado": "4c5c2835506258a9742e3d6f23e5a455b645cce64e91ceaf0ae4c92a2c4f25bd",
+    "licenca": "Open Database License (ODbL)"
+  },
+  "limite_da_verificacao": "A base confirma que a unidade existe, o nome oficial, o bairro e o endereço. Ela não informa qual unidade é a referência de cada bairro. O vínculo bairro e unidade continua a confirmar com a Secretaria de Saúde.",
+  "texto_sem_unidade_confirmada": "Unidade de referência a confirmar com a Secretaria de Saúde",
+  "unidades": {
+    "policlinica-waldemar-de-oliveira": { "nome_oficial": "Policlínica Prof Waldemar de Oliveira", "bairro": "Santo Amaro", "cnes": "620", "endereco": "Rua do Pombal, 115", "tipo_na_base": "Policlínicas" },
+    "policlinica-do-pina": { "nome_oficial": "Policlínica do Pina", "bairro": "Pina", "cnes": "3037096", "endereco": "Av República do Libano, 355, Beira Rio", "tipo_na_base": "Policlínicas" },
+    "policlinica-agamenon-magalhaes": { "nome_oficial": "Policlínica Agamenon Magalhães", "bairro": "Afogados", "cnes": "531", "endereco": "Largo da Paz, S/N", "tipo_na_base": "Policlínicas; Serviço de Pronto Atendimento (SPA adulto)" },
+    "policlinica-lessa-de-andrade": { "nome_oficial": "Policlínica Lessa de Andrade", "bairro": "Madalena", "cnes": "590", "endereco": "Estrada dos Remédios, 2416", "tipo_na_base": "Policlínicas" },
+    "upa-imbiribeira": { "nome_oficial": "UPA Imbiribeira", "bairro": "Imbiribeira", "cnes": "6481876", "endereco": "Avenida Mascarenhas de Moraes, ao lado do 4.202", "tipo_na_base": "Serviço de Pronto Atendimento (SPA adulto e infantil)" },
+    "upa-torroes": { "nome_oficial": "UPA Torrões", "bairro": "Torrões", "cnes": "6530389", "endereco": "Avenida Abdias de Carvalho, 30", "tipo_na_base": "Serviço de Pronto Atendimento (SPA adulto e infantil)" },
+    "upa-nova-descoberta": { "nome_oficial": "UPA Nova Descoberta", "bairro": "Brejo da Guabiraba", "cnes": "6703437", "endereco": "Avenida Vereador Otacílio de Azevedo, S/N", "tipo_na_base": "Serviço de Pronto Atendimento (SPA adulto e infantil)" },
+    "upa-caxanga": { "nome_oficial": "UPA Caxangá", "bairro": "Iputinga", "cnes": "6488315", "endereco": "Rua Ribeiro Pessoa, S/N (em frente ao nº 40)", "tipo_na_base": "Serviço de Pronto Atendimento (SPA adulto e infantil)" },
+    "upa-ibura": { "nome_oficial": "UPA Ibura", "bairro": "Ibura", "cnes": "6726852", "endereco": "Rua Vale do Itajaí, S/N", "tipo_na_base": "Serviço de Pronto Atendimento (SPA adulto e infantil)" }
+  },
+  "bairros": {
+    "boa-viagem": {
+      "texto_anterior": "UPA Imbiribeira / Policlínica Pina",
+      "confirmadas": ["upa-imbiribeira", "policlinica-do-pina"],
+      "nao_confirmadas": []
+    },
+    "santo-amaro": {
+      "texto_anterior": "UPA Olinda/Recife / Policlínica Waldemar de Oliveira",
+      "confirmadas": ["policlinica-waldemar-de-oliveira"],
+      "nao_confirmadas": ["UPA Olinda/Recife: não existe na base municipal (Olinda é outro município)"]
+    },
+    "boa-vista": {
+      "texto_anterior": "Hospital da Restauração / UPA Torrões",
+      "confirmadas": ["upa-torroes"],
+      "nao_confirmadas": ["Hospital da Restauração: não consta na base municipal (hospital da rede estadual)"]
+    },
+    "afogados": {
+      "texto_anterior": "Policlínica Agamenon Magalhães / UPA Torrões",
+      "confirmadas": ["policlinica-agamenon-magalhaes", "upa-torroes"],
+      "nao_confirmadas": []
+    },
+    "imbiribeira": {
+      "texto_anterior": "UPA Imbiribeira (Av. Mascarenhas de Morais)",
+      "confirmadas": ["upa-imbiribeira"],
+      "nao_confirmadas": []
+    },
+    "casa-forte": {
+      "texto_anterior": "UPA Nova Descoberta",
+      "confirmadas": ["upa-nova-descoberta"],
+      "nao_confirmadas": []
+    },
+    "dois-irmaos": {
+      "texto_anterior": "UPA Caxangá / Policlínica Lessa de Andrade",
+      "confirmadas": ["upa-caxanga", "policlinica-lessa-de-andrade"],
+      "nao_confirmadas": []
+    },
+    "ibura": {
+      "texto_anterior": "UPA Ibura (UR-1 / Zumbi do Pacheco)",
+      "confirmadas": ["upa-ibura"],
+      "nao_confirmadas": ["Complemento UR-1 / Zumbi do Pacheco: não consta no nome nem no endereço da UPA Ibura na base"]
+    }
+  }
+}

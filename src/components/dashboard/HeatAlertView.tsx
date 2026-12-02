@@ -240,6 +240,9 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
     lines.push(
       "Fonte: previsão Open-Meteo + ajuste de ilha de calor por bairro · Índice de Calor NOAA.",
     );
+    lines.push(
+      "Unidades de saúde: base Rede de Atenção à Saúde do Recife (dados.recife.pe.gov.br); vínculo com o bairro a confirmar com a Secretaria de Saúde.",
+    );
     return lines.join("\n");
   }, [dayRows, cityLevel, protocol, dayLabelText]);
 

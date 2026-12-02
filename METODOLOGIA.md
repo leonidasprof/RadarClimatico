@@ -267,3 +267,28 @@ copa.** O "padrão OMS" foi retirado do painel.
    brisa (−3,4 °C), metas de mudas, tabela municipal da RMR (LST, IVS, prioridade), séries da
    tela Comparação & Histórico e a série de saúde das UPAs são ilustrativos, sem fonte.
 9. Open-Meteo é saída de modelo em grade, não captura a variação dentro dos bairros.
+
+## 9. Unidades de saúde de referência
+
+Arquivo: `config/unidades_saude_referencia.json`. Fonte: base **Rede de atenção à saúde do
+Recife**, Secretaria de Saúde do Recife, Dados Abertos Recife
+(https://dados.recife.pe.gov.br/dataset/rede-de-atencao-a-saude-no-recife), arquivo atualizado
+no portal em 04/03/2026 e consultado em 02/12/2026 (SHA-256 do CSV registrado no arquivo).
+
+Cada unidade citada antes no painel foi procurada pelo nome na base:
+
+| Bairro | Unidades mantidas (nome oficial, bairro da unidade) | Retiradas |
+|---|---|---|
+| Boa Viagem | UPA Imbiribeira (Imbiribeira); Policlínica do Pina (Pina) | |
+| Santo Amaro | Policlínica Prof Waldemar de Oliveira (Santo Amaro) | UPA Olinda/Recife: não existe na base municipal |
+| Boa Vista | UPA Torrões (Torrões) | Hospital da Restauração: não consta na base municipal |
+| Afogados | Policlínica Agamenon Magalhães (Afogados); UPA Torrões (Torrões) | |
+| Imbiribeira | UPA Imbiribeira (Imbiribeira) | |
+| Casa Forte | UPA Nova Descoberta (Brejo da Guabiraba) | |
+| Dois Irmãos | UPA Caxangá (Iputinga); Policlínica Lessa de Andrade (Madalena) | |
+| Ibura | UPA Ibura (Ibura) | complemento "UR-1 / Zumbi do Pacheco" |
+
+Um bairro sem unidade confirmada mostraria "Unidade de referência a confirmar com a Secretaria
+de Saúde". **Limite:** a base confirma que a unidade existe, com nome, bairro e endereço, mas não
+diz qual unidade é a referência de cada bairro. Esse vínculo continua a confirmar com a
+Secretaria de Saúde.
