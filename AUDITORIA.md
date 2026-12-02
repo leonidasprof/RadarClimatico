@@ -140,3 +140,34 @@ da mesma execução, que a grade tem o mesmo n da regressão e que os valores fi
 11. A referência de 25,13% (MapBiomas para Recife) tem link ou publicação a citar?
 12. O notebook de referência pode ser versionado no repositório (por exemplo, em `notebooks/`)
     para que o artigo cite a versão exata do código que gerou os números?
+13. A base Rede de Atenção à Saúde confirma que as unidades existem, mas não diz qual é a
+    referência de cada bairro. A Secretaria de Saúde pode indicar a unidade de referência de
+    Santo Amaro, Boa Vista e dos demais bairros monitorados?
+
+## Ajustes pós auditoria
+
+Feitos em 02/12/2026, depois da conferência no navegador. Os números científicos da aba
+Vegetação × Calor não mudaram (conferidos no site: r = −0,936; modelo de erro espacial −0,76 °C
+a cada +10 p.p., IC 95% de −0,84 a −0,67; n = 172). Um commit por item, no branch
+`ajustes-pos-auditoria`.
+
+| Item | Commit | O que mudou | Removido ou rotulado |
+|---|---|---|---|
+| 1. Painel inicial × Alerta de Calor | `4320ffb`, `351a4a1` | Uma só regra (`src/lib/geo-services/heat-index.ts`): Índice de Calor NOAA com as faixas de `config/niveis_alerta.json`. Classe A a E, contador "Zonas em criticidade" (nível Alerta ou acima) e alertas do dia (Alerta = Alto; Perigo ou Emergência = Crítico) saem desse nível. Nota nos dois módulos: o painel mostra a condição atual, o Alerta de Calor a pior hora prevista. | Classe pela sensação térmica do Open-Meteo e alertas por limiares próprios (temperatura ≥ 34,5 °C dava ALTO enquanto o contador dava 0). A sensação continua só como informação. Selo fixo "3 alertas" do menu lateral removido. |
+| 2. Unidades de saúde no boletim | `10697bf` | Unidades vêm de `config/unidades_saude_referencia.json`, conferidas na base Rede de Atenção à Saúde do Recife (Dados Abertos, arquivo de 04/03/2026, consultado em 02/12/2026), com nome oficial e bairro. Fonte no boletim e em METODOLOGIA.md (seção 9). | Removidas: UPA Olinda/Recife e Hospital da Restauração (fora da base municipal) e o complemento "UR-1 / Zumbi do Pacheco". Mantidas 9 unidades. O vínculo com cada bairro continua a confirmar (pergunta 13). |
+| 3a. Pessoas vulneráveis | `2d65823` | Sem cálculo com o Censo IBGE 2022 no repositório. | Selo de dado ilustrativo no total (7.400) e na coluna por bairro do Alerta de Calor; retiradas do boletim (o SMS não as citava); fora da ordem dos bairros (item 5). Aviso de dado ilustrativo na tela de Vulnerabilidade Social. |
+| 3b. Mudas | `2d65823` | | Card "Meta de Mudas na RMR" (soma 314.300) oculto. Mudas por bairro com selo e sem somatório. Mudas por município saíram com a tabela do item 6. |
+| 4. Tendências do Clima | `22aba46` | Rótulo "Dados NASA POWER (reanálise modelada)". Abre nos últimos 30 dias com dado publicado (no teste: 31/10 a 29/11/2026). Botão "Últimos 30 dias" e consulta por período mantida (jan/2024: 31 medições). Nota de dados de modelo, não de estação. | Rótulo "API Oficial NASA LaRC". Dias com −999 deixaram de ser preenchidos com 27,5 °C, 101,2 kPa e 4,2 m/s; ficam fora da série. A série sintética usada sem conexão ganhou selo. |
+| 5. Ordem do Alerta de Calor | `228d2bd` | Ordem: nível do calor e, dentro do nível, índice de calor máximo do dia (`compareHeatRows`). Texto do ranking e de "Como o nível é calculado" descreve essa regra. Boletim e SMS seguem a mesma ordem. | `actionPriority` (nível × vulneráveis × IVS) removida. |
+| 6. Tabela dos 14 municípios | `46cd5e4` | A grade da RMR do notebook não tem coluna de município, então não há coluna calculada para manter. | Tabela, filtros e botão "Base RMR (.CSV)" ocultos (LST Máx inexistente no notebook, classes sem critério, mudas sem fonte). |
+| 7. Verificação | `4acac45` | Build e testes passam (42 testes). Site conferido aba por aba. | Painel inicial: "−1,2 °C" sem fonte removido; IVS, cobertura do bairro e os 3 alertas de exemplo do histórico com selo. Índice Térmico: coluna e ordem pelo Índice de Calor. Dashboard Verde: "−3,8 °C a cada +15%" (sem fonte, contradizia o notebook) trocado pelo efeito oficial; temperaturas fixas, médias da "Correlação Microclimática" e scores com selo. |
+
+**Lint:** `npm run lint` continua acusando os mesmos 17 problemas de código de antes (12
+`react-refresh/only-export-components`, 2 `react-hooks/exhaustive-deps`, 2 `no-empty`, 1
+`no-explicit-any`), todos em arquivos não alterados, e cerca de 18,6 mil erros de formatação
+`prettier/prettier`, quase todos por fim de linha CRLF, que já existiam. Nenhum vem das mudanças
+acima.
+
+**Ainda ilustrativo, com selo:** população exposta (318 mil, +12%, 62%), efeito da brisa
+(−3,4 °C), ajustes por bairro, cobertura e IVS por bairro, séries de Comparação & Histórico e de
+saúde das UPAs, faixas de alerta (proposta inicial).
