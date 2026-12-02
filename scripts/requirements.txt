@@ -1,0 +1,7 @@
+# Dependências de scripts/estatisticas_vegetacao_lst.py
+# numpy e scipy são sempre necessários; pandas, esda e libpysal só com a base completa.
+numpy>=1.26
+scipy>=1.11
+pandas>=2.0
+esda>=2.5
+libpysal>=4.10
