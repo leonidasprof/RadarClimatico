@@ -618,7 +618,7 @@ function Kpis({ weather }: { weather?: RealtimeWeatherSnapshot | null }) {
         </div>
 
         <div className="mt-2 pt-2 border-t border-border/50 font-mono text-[10px] text-muted-foreground">
-          <span>Estação Termométrica Urbana</span>
+          <span>Estimativa: Open-Meteo + ajuste do bairro (sem estação)</span>
         </div>
       </div>
 
@@ -715,7 +715,10 @@ function ThermalIndexTable({
         <div>
           <div className="flex items-center justify-between pb-2.5 border-b border-border/60">
             <div>
-              <h3 className="text-xs sm:text-sm font-bold text-foreground">Índice Térmico por bairro</h3>
+              <h3 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5">
+                Índice Térmico por bairro
+                <DataStatusBadge status="estimativa" title="Temperatura por bairro = previsão Open-Meteo + ajuste fixo por bairro (config/ajuste_ilha_calor.json). Estimativa: o notebook não tem dado real por bairro (0 de 8). Ver METODOLOGIA.md." />
+              </h3>
               <p className="text-[10px] text-muted-foreground mt-0.5">Classificação de calor e sensação térmica</p>
             </div>
             {onViewAll && (
@@ -956,7 +959,7 @@ function TemperatureHistoryCard({
                 className="absolute -top-1 rounded-md bg-card/95 border border-border px-2 py-0.5 text-[10px] font-mono shadow-md backdrop-blur-xs pointer-events-none transform -translate-x-1/2"
                 style={{ left: `calc(1.5rem + (100% - 1.5rem) * ${peakIdx / Math.max(1, historyData.length - 1)})` }}
               >
-                <span className="font-bold text-amber-500">{peakItem.temp}°C</span>
+                <span className="font-bold text-amber-500">{peakItem.temp.toFixed(1).replace(".", ",")}°C</span>
                 <span className="text-muted-foreground ml-1">({peakItem.date})</span>
               </div>
             )}
@@ -1166,7 +1169,7 @@ function MapPanel({
         {/* Card Flutuante de Legenda e Filtros de Camadas no Lado Direito */}
         <div className="absolute top-3.5 right-3.5 z-10 rounded-xl border border-border/80 bg-card/90 p-3 backdrop-blur-md shadow-lg max-w-[210px] text-xs">
           <div className="font-semibold text-[11px] text-foreground mb-2">
-            Temperatura de superfície (°C)
+            Temperatura do ar estimada (°C)
           </div>
 
           {/* Barra Gradiente da Legenda Térmica */}

@@ -12,14 +12,14 @@ na interface.
 
 | Status | Itens (linhas das tabelas abaixo) |
 |---|---|
-| Corrigido (derivado de arquivo/API, ou texto corrigido) | 19 |
+| Corrigido (derivado de arquivo/API, ou texto corrigido) | 21 |
 | Removido e substituído por leitura do JSON | 2 |
 | Pendente (aguarda o JSON do notebook) | 9 |
 | Ilustrativo (selo na tela, inclui a proposta de faixas) | 9 |
 | Estimativa (selo na tela) | 2 |
 | Removido | 5 |
 | Recalculado | 0 (não há base de dados no repositório) |
-| **Total** | **46** |
+| **Total** | **48** |
 
 **Bloqueio principal:** `src/data/arboris-colab.json` (export oficial do notebook) **não existe
 no repositório**. Foi criado um arquivo provisório (`"disponivel": false`, sem números). É
@@ -81,6 +81,8 @@ valores do notebook sem nenhuma mudança de código.
 | Comparação & Histórico (séries mensal, anual, diária) | geradas por fórmula a partir da temperatura atual | mantidas + selo | radar-data.ts | ilustrativo |
 | Temperaturas por bairro (ex.: Santo Amaro) | "fator biofísico Landsat + MapBiomas" (sem cálculo) | Open-Meteo + ajuste fixo em `config/ajuste_ilha_calor.json`; selo no Índice Térmico por bairro | config/ajuste_ilha_calor.json | estimativa |
 | Cobertura por bairro (`canopy`) | valores fixos | `bairros[id].verdeAmpla` do notebook quando houver; senão selo | arboris-colab.json (0 de 8 bairros) | estimativa |
+| Início · card "Maior temperatura do dia" | rodapé "Estação Termométrica Urbana" (não há estação) | "Estimativa: Open-Meteo + ajuste do bairro (sem estação)" | — | corrigido |
+| Início · legenda do mapa térmico | "Temperatura de superfície (°C)" (o mapa mostra temperatura do ar estimada) | "Temperatura do ar estimada (°C)" | — | corrigido |
 | Rodapé / metadados | "Dados reais: …" | "Fontes: Open-Meteo (previsão), Landsat 8/9 e MapBiomas Coleção 11 (2021), NASA POWER" | — | corrigido |
 
 ## 4. Alertas, índice de calor e sensores
