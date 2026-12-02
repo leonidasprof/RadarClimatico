@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   fetchNasaPowerData,
+  fetchNasaPowerUltimos30Dias,
   generateNasaCsvBlob,
   NASA_SUPPORTED_CITIES,
   type NasaPowerResponse,
@@ -22,6 +23,9 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
+import { DataStatusBadge } from "@/components/DataStatusBadge";
+
+const isoDeYmd = (s: string) => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`;
 
 interface NasaPowerDashboardViewProps {
   onBack?: () => void;
@@ -31,20 +35,32 @@ type ClimateVariable = "T2M" | "PRECTOTCORR" | "WS10M" | "PS";
 
 export function NasaPowerDashboardView({ onBack }: NasaPowerDashboardViewProps) {
   const [selectedCity, setSelectedCity] = useState<string>("recife");
-  // Período padrão: últimos 30 dias de referência
-  const [startDate, setStartDate] = useState<string>("2024-01-01");
-  const [endDate, setEndDate] = useState<string>("2024-01-31");
+  // Período padrão: últimos 30 dias com dado publicado (as datas vêm da resposta da NASA POWER)
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
+  const [ultimos30, setUltimos30] = useState<boolean>(true);
   const [activeVar, setActiveVar] = useState<ClimateVariable>("T2M");
 
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<NasaPowerResponse | null>(null);
 
   // Consulta automática ao carregar ou trocar cidade
-  const loadData = async (city = selectedCity, start = startDate, end = endDate) => {
+  const loadData = async (
+    city = selectedCity,
+    start = startDate,
+    end = endDate,
+    recentes = ultimos30,
+  ) => {
     setLoading(true);
     try {
-      const res = await fetchNasaPowerData(city, start, end);
+      const res = recentes
+        ? await fetchNasaPowerUltimos30Dias(city)
+        : await fetchNasaPowerData(city, start, end);
       setData(res);
+      if (recentes && res.records.length) {
+        setStartDate(isoDeYmd(res.startDate));
+        setEndDate(isoDeYmd(res.endDate));
+      }
       if (res.source === "live") {
         toast.success("Dados meteorológicos atualizados via NASA POWER API", {
           description: `${res.records.length} medições sincronizadas para ${res.city}`,
@@ -54,8 +70,8 @@ export function NasaPowerDashboardView({ onBack }: NasaPowerDashboardViewProps) 
           description: `Sessão recente para ${res.city}`,
         });
       } else {
-        toast.warning("Modo Resiliente ativado (NASA POWER indisponível)", {
-          description: "Exibindo série histórica meteorológica consolidada para a localidade.",
+        toast.warning("NASA POWER indisponível", {
+          description: "A série exibida é sintética, gerada no navegador, e não é dado da NASA.",
         });
       }
     } catch {
@@ -76,7 +92,7 @@ export function NasaPowerDashboardView({ onBack }: NasaPowerDashboardViewProps) 
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `nasa_power_${selectedCity}_${startDate.replace(/-/g, "")}_${endDate.replace(/-/g, "")}.csv`;
+    a.download = `nasa_power_${selectedCity}_${data.startDate}_${data.endDate}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -169,11 +185,15 @@ export function NasaPowerDashboardView({ onBack }: NasaPowerDashboardViewProps) 
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-bold tracking-tight">Tendências do Clima</h2>
                 <span className="rounded-full bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 text-[10px] font-mono font-semibold text-sky-400">
-                  API Oficial NASA LaRC
+                  Dados NASA POWER (reanálise modelada)
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Como a temperatura, a chuva, o vento e a pressão do ar vêm variando no Recife — com exportação dos dados em planilha.
+                Como a temperatura, a chuva, o vento e a pressão do ar vêm variando no Recife, com exportação dos dados em planilha.
+              </p>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                São dados de modelo (reanálise NASA POWER em grade de cerca de 50 km), não de estação
+                meteorológica. A NASA publica com alguns dias de atraso.
               </p>
             </div>
           </div>
@@ -195,7 +215,8 @@ export function NasaPowerDashboardView({ onBack }: NasaPowerDashboardViewProps) 
             ) : (
               <>
                 <span className="h-2 w-2 rounded-full bg-amber-400" />
-                <span className="font-mono text-[11px] text-amber-400">Modo Resiliente</span>
+                <span className="font-mono text-[11px] text-amber-400">Sem conexão</span>
+                <DataStatusBadge status="ilustrativo" title="NASA POWER indisponível: série sintética gerada no navegador, não é dado da NASA." />
               </>
             )}
           </div>
@@ -274,7 +295,10 @@ export function NasaPowerDashboardView({ onBack }: NasaPowerDashboardViewProps) 
             <input
               type="date"
               value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={(e) => {
+                setStartDate(e.target.value);
+                setUltimos30(false);
+              }}
               className="w-full rounded-lg border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             />
           </div>
@@ -285,17 +309,36 @@ export function NasaPowerDashboardView({ onBack }: NasaPowerDashboardViewProps) 
             <input
               type="date"
               value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
+              onChange={(e) => {
+                setEndDate(e.target.value);
+                setUltimos30(false);
+              }}
               className="w-full rounded-lg border border-border bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             />
           </div>
         </div>
 
         {/* Botão de Aplicação do Filtro */}
-        <div className="md:col-span-4 flex items-end">
+        <div className="md:col-span-4 flex items-end gap-2">
           <button
-            onClick={() => loadData(selectedCity, startDate, endDate)}
+            type="button"
+            onClick={() => {
+              setUltimos30(true);
+              void loadData(selectedCity, startDate, endDate, true);
+            }}
             disabled={loading}
+            className={`shrink-0 rounded-lg border py-2 px-3 text-xs font-semibold transition-colors cursor-pointer ${
+              ultimos30 ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:bg-muted"
+            }`}
+          >
+            Últimos 30 dias
+          </button>
+          <button
+            onClick={() => {
+              setUltimos30(false);
+              void loadData(selectedCity, startDate, endDate, false);
+            }}
+            disabled={loading || !startDate || !endDate}
             className="w-full rounded-lg bg-primary py-2 px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity cursor-pointer shadow-sm flex items-center justify-center gap-2"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -410,7 +453,7 @@ export function NasaPowerDashboardView({ onBack }: NasaPowerDashboardViewProps) 
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-full" style={{ backgroundColor: currentMeta.color }} />
               <h3 className="text-sm font-bold text-foreground">
-                {currentMeta.label} — {data?.city}
+                {currentMeta.label} · {data?.city}
               </h3>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">{currentMeta.desc}</p>

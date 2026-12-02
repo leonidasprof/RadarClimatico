@@ -129,7 +129,15 @@ export async function fetchNasaPowerData(
     const wsMap = params.WS10M || {};
     const precMap = params.PRECTOTCORR || {};
 
-    const dates = Object.keys(t2mMap).sort();
+    // Dias com valor ausente (-999) em qualquer variável ficam de fora: a NASA POWER publica
+    // com alguns dias de atraso e não há valor real para preencher (antes eram usados 27,5 °C,
+    // 101,2 kPa e 4,2 m/s fixos, o que inventava dados).
+    const ausente = (v: number | undefined) => v === undefined || v === -999;
+    const dates = Object.keys(t2mMap)
+      .sort()
+      .filter(
+        (d) => !ausente(t2mMap[d]) && !ausente(psMap[d]) && !ausente(wsMap[d]) && !ausente(precMap[d]),
+      );
     const records: NasaDailyRecord[] = dates.map((dStr) => {
       const y = dStr.slice(0, 4);
       const m = dStr.slice(4, 6);
@@ -142,11 +150,10 @@ export async function fetchNasaPowerData(
       const rawWs = wsMap[dStr];
       const rawPrec = precMap[dStr];
 
-      // Filtra valores -999 (ausentes)
-      const temp = rawTemp === -999 || rawTemp === undefined ? 27.5 : Number(rawTemp.toFixed(1));
-      const pressure = rawPs === -999 || rawPs === undefined ? 101.2 : Number(rawPs.toFixed(1));
-      const windSpeed = rawWs === -999 || rawWs === undefined ? 4.2 : Number(rawWs.toFixed(1));
-      const precipitation = rawPrec === -999 || rawPrec === undefined || rawPrec < 0 ? 0 : Number(rawPrec.toFixed(1));
+      const temp = Number(rawTemp.toFixed(1));
+      const pressure = Number(rawPs.toFixed(1));
+      const windSpeed = Number(rawWs.toFixed(1));
+      const precipitation = rawPrec < 0 ? 0 : Number(rawPrec.toFixed(1));
 
       return {
         date: iso,
@@ -184,6 +191,30 @@ export async function fetchNasaPowerData(
     console.warn("NASA POWER API offline ou inacessível. Ativando fallback resiliente com dados históricos locais:", err);
     return getResilientFallbackData(cityKey, cleanStart, cleanEnd);
   }
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const ymd = (d: Date) => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+
+/**
+ * Últimos 30 dias com dado publicado. A NASA POWER tem alguns dias de atraso, então a consulta
+ * cobre os 90 dias anteriores a ontem e fica com os 30 dias mais recentes que têm valor.
+ */
+export async function fetchNasaPowerUltimos30Dias(cityKey: string): Promise<NasaPowerResponse> {
+  const fim = new Date();
+  fim.setDate(fim.getDate() - 1);
+  const inicio = new Date(fim);
+  inicio.setDate(inicio.getDate() - 89);
+  const res = await fetchNasaPowerData(cityKey, ymd(inicio), ymd(fim));
+  const records = res.records.slice(-30);
+  if (!records.length) return res;
+  return {
+    ...res,
+    records,
+    stats: calculateStats(records),
+    startDate: records[0]!.date.replace(/-/g, ""),
+    endDate: records[records.length - 1]!.date.replace(/-/g, ""),
+  };
 }
 
 /**
