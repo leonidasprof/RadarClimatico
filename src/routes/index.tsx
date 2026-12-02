@@ -37,6 +37,8 @@ import { TopHeader } from "@/components/dashboard/TopHeader";
 import { ReportsModal } from "@/components/dashboard/ReportsModal";
 import { LoginPage } from "./login";
 import { toast } from "sonner";
+import { DataStatusBadge, type DataStatus } from "@/components/DataStatusBadge";
+import { ESTATISTICAS, AMPLITUDE_LST, REGRESSAO_EXIBIDA, textoEfeitoPor10pp, fmtBR } from "@/lib/estatisticas";
 import { Button } from "@/components/ui/button";
 import { TourProvider, useTour } from "@/context/TourContext";
 import { ClimaTourOverlay } from "@/components/tour/ClimaTourOverlay";
@@ -456,7 +458,7 @@ function Dashboard() {
             </Button>
 
             <p className="text-muted-foreground/80">
-              Radar Climático · Plataforma Arboris Integrada · Dados reais: Google Earth Engine, Landsat 8/9, MapBiomas Coleção 11 e NASA POWER
+              Radar Climático · Plataforma Arboris Integrada · Fontes: Open-Meteo (previsão em tempo real), Landsat 8/9 e MapBiomas (ano-base 2021, via Google Earth Engine) e NASA POWER
             </p>
           </div>
         </footer>
@@ -2488,9 +2490,13 @@ function InsightsPanel() {
       icon: Trees,
       iconColor: "text-emerald-500 bg-emerald-500/15 border-emerald-500/30",
       badgeClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
-      title: "Disparidade de 13,2 °C entre bairros",
-      desc: "A cobertura de copa em Dois Irmãos (64%) arrefece o microclima em 13,2 °C em relação ao solo impermeabilizado de Santo Amaro.",
-      metric: "-2,1 °C a cada +10% de árvores",
+      title: `Disparidade de ${fmtBR(AMPLITUDE_LST.valor)} °C de temperatura de superfície entre células`,
+      desc:
+        AMPLITUDE_LST.origem === "amostra_ilustrativa"
+          ? `Na amostra de células Landsat ${ESTATISTICAS.anos.landsat}, a temperatura de superfície em ${ESTATISTICAS.amostra_ilustrativa.lst_min_celula} (${fmtBR(ESTATISTICAS.amostra_ilustrativa.lst_min_c)} °C) fica ${fmtBR(AMPLITUDE_LST.valor)} °C abaixo de ${ESTATISTICAS.amostra_ilustrativa.lst_max_celula} (${fmtBR(ESTATISTICAS.amostra_ilustrativa.lst_max_c)} °C).`
+          : `Diferença entre a célula mais quente e a mais fria da grade Landsat ${ESTATISTICAS.anos.landsat} de Recife (temperatura de superfície).`,
+      metric: `${textoEfeitoPor10pp()} a cada +10 p.p. de verde`,
+      status: (REGRESSAO_EXIBIDA.origem === "amostra_ilustrativa" ? "amostra" : undefined) as DataStatus | undefined,
     },
     {
       id: "janela-critica",
@@ -2569,6 +2575,7 @@ function InsightsPanel() {
                   <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
                     {item.desc}
                   </p>
+                  {item.status && <DataStatusBadge status={item.status} className="mt-1.5" />}
                 </div>
               </div>
             );

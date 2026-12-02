@@ -33,7 +33,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { DataStatusBadge } from "@/components/DataStatusBadge";
-import { ESTATISTICAS, CORRELACAO_VERDE, fmtBR } from "@/lib/estatisticas";
+import {
+  ESTATISTICAS,
+  CORRELACAO_VERDE,
+  REGRESSAO_EXIBIDA,
+  AMPLITUDE_LST,
+  textoEfeitoPor10pp,
+  fmtBR,
+} from "@/lib/estatisticas";
 
 interface EnvironmentalAnalysisViewProps {
   onSelectMunicipality?: (municipality: RmrMunicipality) => void;
@@ -126,11 +133,11 @@ export function EnvironmentalAnalysisView({
                   Vegetação × Calor
                 </h2>
                 <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono font-semibold text-emerald-400">
-                  MapBiomas 11 + Landsat 8/9
+                  MapBiomas {ESTATISTICAS.anos.mapbiomas} + Landsat 8/9 ({ESTATISTICAS.anos.landsat})
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Quanto as árvores ajudam a esfriar a cidade: cobertura vegetal comparada à temperatura do solo no Recife e nos 14 municípios da Região Metropolitana.
+                Quanto as árvores ajudam a esfriar a cidade: cobertura vegetal comparada à temperatura de superfície (LST, Landsat) no Recife e nos 14 municípios da Região Metropolitana.
               </p>
             </div>
           </div>
@@ -231,11 +238,19 @@ export function EnvironmentalAnalysisView({
             </span>
           </div>
           <p className="mt-2 font-display text-2xl font-bold text-primary">
-            -2,1 °C <span className="text-xs font-normal text-muted-foreground">a cada +10% de copas</span>
+            {textoEfeitoPor10pp()}{" "}
+            <span className="text-xs font-normal text-muted-foreground">de temperatura de superfície a cada +10 p.p. de cobertura verde</span>
           </p>
           <p className="mt-1 font-mono text-[10px] text-muted-foreground">
-            Diferencial máximo medido em campo: 9,3 °C
+            Amplitude de LST entre células (satélite): {fmtBR(AMPLITUDE_LST.valor)} °C
           </p>
+          {REGRESSAO_EXIBIDA.origem === "amostra_ilustrativa" && (
+            <DataStatusBadge
+              status="amostra"
+              className="mt-1.5"
+              title={`Derivado da regressão da amostra de ${REGRESSAO_EXIBIDA.n} células (inclinação ${fmtBR(REGRESSAO_EXIBIDA.regressao.inclinacao_c_por_pp, 3)} °C por p.p.).`}
+            />
+          )}
         </div>
 
         {/* Demanda de Mudas na RMR */}
@@ -417,6 +432,7 @@ export function EnvironmentalAnalysisView({
               <div className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4 text-orange-400" />
                 <h4 className="text-xs font-bold text-foreground">Composições Térmicas Sazonais (2025)</h4>
+                <DataStatusBadge status="ilustrativo" title="Não há no repositório o arquivo de origem destas composições Landsat de 2025." />
               </div>
               <span className="font-mono text-[10px] text-muted-foreground">Landsat 8 & 9</span>
             </div>

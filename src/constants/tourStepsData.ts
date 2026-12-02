@@ -91,7 +91,7 @@ export const CLIMA_TOUR_STEPS: TourStep[] = [
     targetTourId: "sidebar-sources",
     title: "Sincronização Contínua Multi-Sensor",
     climaSpeech:
-      "Olha que transparência: aqui você confere a hora exata da última atualização e as APIs integradas que alimentam nossos algoritmos em tempo real — Open-Meteo para dados atmosféricos ao vivo, satélites orbitais Landsat 8/9, Coleção 11 do MapBiomas e a agência espacial NASA POWER!",
+      "Olha que transparência: aqui você confere a hora exata da última atualização e as APIs integradas que alimentam nossos algoritmos em tempo real — Open-Meteo para dados atmosféricos ao vivo, satélites orbitais Landsat 8/9, MapBiomas (ano-base 2021) e a agência espacial NASA POWER!",
     climaMood: "explaining",
     positionPreference: "right",
   },
@@ -217,7 +217,7 @@ export const CLIMA_TOUR_STEPS: TourStep[] = [
     targetTourId: "insights-panel",
     title: "Ciência Aplicada à Gestão Pública",
     climaSpeech:
-      "Este painel horizontal cruza inteligência biofísica: comprova que cada 10% a mais de copas de árvores arrefece o bairro em até 2,1 °C, identifica o horário de sobrecarga humana (13h às 16h30) e demonstra o papel protetor da brisa marítima costeira!",
+      "Este painel horizontal cruza inteligência biofísica: mostra a relação entre cobertura verde e temperatura de superfície medida por satélite, identifica o horário de sobrecarga humana (13h às 16h30) e demonstra o papel protetor da brisa marítima costeira!",
     climaMood: "explaining",
     positionPreference: "top",
   },
@@ -247,7 +247,7 @@ export const CLIMA_TOUR_STEPS: TourStep[] = [
     targetTourId: "sub-mapbiomas-view",
     title: "Ciência de Ponta: Vegetação × Calor",
     climaSpeech:
-      "Entramos no laboratório científico do Arboris! 🛰️ Aqui cruzamos a Coleção 11 do MapBiomas (que aponta 25,13% de vegetação na RMR) com o sensor termal do Landsat. Nosso modelo matemático comprova: cada 10% a mais de copas de árvores derruba a temperatura urbana em 0,7 °C!",
+      "Entramos no laboratório científico do Arboris! 🛰️ Aqui cruzamos o MapBiomas (ano-base 2021) com o sensor termal do Landsat, célula a célula. A correlação entre verde e temperatura de superfície aparece aqui com o selo de status: os números só valem para o artigo depois de validados com a base completa!",
     climaMood: "explaining",
     positionPreference: "bottom",
   },
