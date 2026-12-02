@@ -22,6 +22,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import type { RealtimeWeatherSnapshot } from "@/lib/geo-services/realtime-weather-service";
 import type { Zone } from "@/lib/radar-data";
+import { DataStatusBadge } from "@/components/DataStatusBadge";
 
 interface TopHeaderProps {
   onToggleMobileMenu: () => void;
@@ -250,15 +251,16 @@ export function TopHeader({
             disabled={isSyncingWeather}
             type="button"
             aria-live="polite"
-            aria-label={`Status da rede de telemetria climática: On line às ${currentTime} em ${currentDate}. Clique para sincronizar dados meteorológicos`}
+            aria-label={`Conexão com a previsão Open-Meteo: On line às ${currentTime} em ${currentDate}. Sensores IoT em implantação. Clique para sincronizar dados meteorológicos`}
             className="flex items-center gap-2 sm:gap-2.5 rounded-xl border border-border/80 bg-card/75 px-2.5 sm:px-3 py-1.5 text-xs transition-colors hover:bg-card cursor-pointer shadow-xs"
-            title="Conexão com estações meteorológicas (clique para sincronizar)"
+            title="Conexão com a previsão Open-Meteo (modelo). Sensores IoT em implantação. Clique para sincronizar"
           >
             {/* Status On line em destaque esmeralda */}
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true" />
               <span>On line</span>
             </span>
+            <DataStatusBadge status="implantacao" className="hidden lg:inline-flex" title="Os sensores IoT ainda não estão instalados; os dados vêm do Open-Meteo." />
 
             <div className="h-4 w-px bg-border/80" aria-hidden="true" />
 

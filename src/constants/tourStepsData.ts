@@ -49,7 +49,7 @@ export const CLIMA_TOUR_STEPS: TourStep[] = [
     targetTourId: "header-title",
     title: "Olá! Bem-vindo ao Radar Climático",
     climaSpeech:
-      "Epa! Tudo bem, gestor e operador? Eu sou o CLIMA, o caranguejo guardião do Recife! 🦀💧 Minha missão é traduzir satélites espaciais, sensores de rua e asfalto quente em decisões práticas para proteger a nossa gente dos extremos de temperatura. Vem comigo conhecer todos os módulos da plataforma!",
+      "Epa! Tudo bem, gestor e operador? Eu sou o CLIMA, o caranguejo guardião do Recife! 🦀💧 Minha missão é traduzir satélites espaciais, previsões do tempo e asfalto quente em decisões práticas para proteger a nossa gente dos extremos de temperatura. Vem comigo conhecer todos os módulos da plataforma!",
     climaMood: "waving",
     positionPreference: "bottom",
   },
@@ -105,7 +105,7 @@ export const CLIMA_TOUR_STEPS: TourStep[] = [
     targetTourId: "sensors-status",
     title: "Status On line, Modo Claro/Escuro & Perfil",
     climaSpeech:
-      "Aqui no topo você acompanha a rede 100% On line com relógio, data e clima ao vivo! Logo ao lado, aquele botão redondo com contraste alterna instantaneamente entre Modo Claro e Modo Escuro (conforme você preferir trabalhar). E no menu com o seu nome, você pode alterar seus dados de contato e sair do sistema com segurança!",
+      "Aqui no topo você acompanha a conexão com a previsão Open-Meteo, com relógio, data e clima ao vivo. Os sensores IoT de rua ainda estão em implantação! Logo ao lado, aquele botão redondo com contraste alterna instantaneamente entre Modo Claro e Modo Escuro (conforme você preferir trabalhar). E no menu com o seu nome, você pode alterar seus dados de contato e sair do sistema com segurança!",
     climaMood: "happy",
     positionPreference: "bottom",
   },

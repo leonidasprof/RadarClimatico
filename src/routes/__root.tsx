@@ -72,7 +72,7 @@ const ARBORIS_SCHEMA_JSON_LD = {
         },
       },
       featureList: [
-        "Monitoramento térmico hiperlocal em tempo real (Open-Meteo & Sensores IoT)",
+        "Monitoramento térmico em tempo real com previsão Open-Meteo (sensores IoT em implantação)",
         "Mapeamento de ilhas de calor via satélite Landsat 8/9 e MapBiomas (ano-base 2021)",
         "Cruzamento de Vulnerabilidade Social (IVS) e cobertura vegetal (NDVI Sentinel-2)",
         "Simulador de infraestrutura verde e arborização urbana (EMLURB)",
@@ -160,12 +160,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Sistema B2G de inteligência microclimática e alerta antecipado de ondas e ilhas de calor no Recife. Dados em tempo real via IoT, Landsat 8/9, MapBiomas e NASA POWER para Defesa Civil e EMLURB.",
+          "Sistema B2G de inteligência microclimática e alerta antecipado de ondas e ilhas de calor no Recife. Previsão em tempo real via Open-Meteo, Landsat 8/9, MapBiomas e NASA POWER para Defesa Civil e EMLURB. Sensores IoT em implantação.",
       },
       {
         name: "keywords",
         content:
-          "Radar Climático Recife, ilhas de calor Recife, monitoramento térmico urbano, ondas de calor Defesa Civil, infraestrutura verde EMLURB, arborização urbana, sensores IoT clima, MapBiomas Landsat Recife, NASA POWER clima, Arboris CESAR COP",
+          "Radar Climático Recife, ilhas de calor Recife, monitoramento térmico urbano, ondas de calor Defesa Civil, infraestrutura verde EMLURB, arborização urbana, MapBiomas Landsat Recife, NASA POWER clima, Arboris CESAR COP",
       },
       { name: "author", content: "Equipe Arboris (CESAR / COP Recife)" },
       {
@@ -208,7 +208,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "twitter:description",
         content:
-          "Inteligência microclimática em tempo real, sensores IoT e satélites orbitais para mitigar ondas de calor e orientar o plantio urbano no Recife.",
+          "Inteligência microclimática com previsão em tempo real e satélites orbitais (sensores IoT em implantação) para mitigar ondas de calor e orientar o plantio urbano no Recife.",
       },
       {
         name: "twitter:image",

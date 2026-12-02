@@ -24,9 +24,11 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { toast } from "sonner";
+import { DataStatusBadge } from "@/components/DataStatusBadge";
 import { zones, type Zone } from "@/lib/radar-data";
 import {
   HEAT_LEVELS,
+  HEAT_LEVELS_CONFIG,
   actionPriority,
   fetchHeatForecast,
   type HeatForecastSnapshot,
@@ -351,6 +353,11 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
       </div>
 
       {/* Escala de níveis */}
+      <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground -mb-2">
+        <DataStatusBadge status="proposta" />
+        Faixas de Índice de Calor: {HEAT_LEVELS_CONFIG.aviso_interface.toLowerCase()}. Não são as faixas
+        oficiais da NOAA (config/niveis_alerta.json).
+      </p>
       <div className="grid gap-2 grid-cols-2 md:grid-cols-5">
         {HEAT_LEVELS.map((l, i) => (
           <div
@@ -615,15 +622,16 @@ export function HeatAlertView({ onSelectZone }: HeatAlertViewProps) {
           </h3>
           <ol className="text-xs leading-relaxed list-decimal pl-4 space-y-0.5 text-muted-foreground">
             <li>Previsão horária de temperatura e umidade (Open-Meteo) para cada bairro.</li>
-            <li>Ajuste de ilha de calor do bairro (asfalto, pouca árvore, distância do mar).</li>
-            <li>Índice de Calor NOAA: combina temperatura e umidade no que o corpo sente.</li>
+            <li>Ajuste fixo por bairro (config/ajuste_ilha_calor.json): valores ilustrativos, ainda sem regra calculada.</li>
+            <li>Índice de Calor NOAA (Steadman/Rothfusz com ajustes): combina temperatura e umidade.</li>
+            <li>Faixas de nível: proposta inicial, a calibrar com dados locais.</li>
             <li>
               Nível do dia = pior hora do dia; ordem: nível do calor, depois vulneráveis e vulnerabilidade social.
             </li>
           </ol>
           <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-            <Clock className="h-3 w-3" /> Atualiza a cada 30 min. Quando os sensores fixos chegarem,
-            passam a corrigir o ajuste de cada bairro.
+            <Clock className="h-3 w-3" /> Atualiza a cada 30 min. Fonte: previsão Open-Meteo (modelo).{" "}
+            <DataStatusBadge status="implantacao" /> Nenhum dado de sensor IoT é usado ainda.
           </p>
         </div>
       </div>
